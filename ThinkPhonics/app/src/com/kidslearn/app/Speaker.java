@@ -26,9 +26,17 @@ final class Speaker implements TextToSpeech.OnInitListener {
         void done(String id);
     }
 
+    interface Missing {
+        void voice(String lang);
+    }
+
     boolean on;
     Talk talk;
     Track track;
+    /** Told (on the main thread) when a language has no installed voice, so the app can offer to install one. */
+    Missing missing;
+    private boolean initDone;
+    private Context ctx;
     private String accent;
     private TextToSpeech tts;
     private boolean ready;
@@ -38,6 +46,7 @@ final class Speaker implements TextToSpeech.OnInitListener {
     private final Handler main = new Handler(Looper.getMainLooper());
 
     Speaker(Context c, boolean on, String accent) {
+        this.ctx = c.getApplicationContext();
         this.on = on;
         this.accent = accent;
         try {
@@ -117,6 +126,7 @@ final class Speaker implements TextToSpeech.OnInitListener {
 
     @Override
     public void onInit(int status) {
+        initDone = true;
         if (status != TextToSpeech.SUCCESS || tts == null) return;
         try {
             tts.setSpeechRate(rate);
@@ -201,12 +211,68 @@ final class Speaker implements TextToSpeech.OnInitListener {
         return speak(s, lang, id) && on && ready ? id : null;
     }
 
+    private void tellMissing(final String lang) {
+        main.post(() -> {
+            if (missing != null) missing.voice(lang);
+        });
+    }
+
+    /** True when the phone can speak this language (or the voice engine hasn't started yet, so we can't tell). */
+    boolean available(String lang) {
+        if (tts == null) return !initDone;
+        if (!ready) return !initDone;
+        if (lang.equals("en")) return true;
+        try {
+            int r = tts.isLanguageAvailable(new Locale(lang, "IN"));
+            return ok(r);
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
+    /** True once the voice engine has finished starting (or failed to start). */
+    boolean started() {
+        return initDone;
+    }
+
+    /** Package name of the phone's text-to-speech engine, or null. */
+    String engine() {
+        try {
+            return tts == null ? null : tts.getDefaultEngine();
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
+    /** Starts the voice engine again, e.g. after the parent installed a new voice. */
+    void restart() {
+        if (tts != null) {
+            try {
+                tts.shutdown();
+            } catch (RuntimeException ignored) {
+            }
+        }
+        ready = false;
+        initDone = false;
+        current = "";
+        try {
+            tts = new TextToSpeech(ctx, this);
+        } catch (RuntimeException e) {
+            tts = null;
+            initDone = true;
+        }
+    }
+
     private boolean speak(String s, String lang, String id) {
         if (!on || s == null || s.isEmpty()) return true;
-        if (!ready) return lang.equals("en");
+        if (!ready) {
+            if (initDone && !lang.equals("en")) tellMissing(lang);
+            return lang.equals("en");
+        }
         try {
             if (!lang.equals(current) && !use(lang)) {
                 use("en");
+                tellMissing(lang);
                 return false;
             }
             tts.speak(s, TextToSpeech.QUEUE_FLUSH, null, id);
@@ -218,10 +284,14 @@ final class Speaker implements TextToSpeech.OnInitListener {
     /** Speaks the lines one after another with a pause after each. */
     boolean sayLines(List<String> lines, String lang, int gapMs) {
         if (!on || lines.isEmpty()) return true;
-        if (!ready) return lang.equals("en");
+        if (!ready) {
+            if (initDone && !lang.equals("en")) tellMissing(lang);
+            return lang.equals("en");
+        }
         try {
             if (!lang.equals(current) && !use(lang)) {
                 use("en");
+                tellMissing(lang);
                 return false;
             }
             for (int i = 0; i < lines.size(); i++) {

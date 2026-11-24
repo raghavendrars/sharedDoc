@@ -529,7 +529,20 @@ final class ParentScreen {
         // PIN & help
         c = card(a, list, "🔑 PIN and help");
         c.addView(smallButton(a, "Change PIN", () -> askPin(a, "Change PIN", () -> createPin(a, () -> refresh(a)))));
-        line(a, c, "Kannada and Hindi audio uses the phone's text-to-speech voices. If a voice is missing, open the phone Settings › Accessibility (or System) › Text-to-speech › Google › Install voice data, and add Kannada and Hindi.", 0xFF78909C);
+        line(a, c, "Kannada and Hindi audio uses the phone's text-to-speech voices. If a voice is missing, the app offers to install it. You can also do it here:", 0xFF78909C);
+        LinearLayout vi = new LinearLayout(a);
+        vi.setPadding(0, Ui.dp(a, 8), 0, 0);
+        for (final String l : new String[]{"kn", "hi"}) {
+            final String nm = MainActivity.langName(l);
+            boolean has = a.speaker.available(l);
+            vi.addView(smallButton(a, (has ? "✅ " : "⬇️ ") + nm + " voice", () -> {
+                if (a.speaker.available(l)) {
+                    a.speaker.say(l.equals("kn") ? "ನಮಸ್ಕಾರ" : "नमस्ते", l);
+                    Toast.makeText(a, nm + " voice is installed", Toast.LENGTH_SHORT).show();
+                } else a.offerVoice(l, true);
+            }), Ui.lp(a, 0, Ui.WRAP, 1, 4));
+        }
+        c.addView(vi);
 
         ScrollView sv = new ScrollView(a);
         sv.addView(list);

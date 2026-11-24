@@ -69,7 +69,8 @@ final class IndicData {
 
     // ---- vocabulary themes: word, English letters, meaning, picture ----
 
-    static final String[] THEMES = {"👪 Family", "🧍 Body", "🎨 Colours", "🍛 Food"};
+    static final String[] THEMES = {"👪 Family", "🧍 Body", "🎨 Colours", "🍛 Food", "🐾 Animals", "🥭 Fruits & vegetables",
+            "🏠 Home", "🌳 Nature", "🚌 Transport", "👕 Clothes", "🏃 Action words", "🏫 Places", "📅 Days of the week", "↔️ Opposites"};
 
     static final String[][][] KN_VOCAB = {
             {{"ಅಮ್ಮ", "amma", "mother", "👩"}, {"ಅಪ್ಪ", "appa", "father", "👨"}, {"ಅಜ್ಜ", "ajja", "grandfather", "👴"},
@@ -82,7 +83,39 @@ final class IndicData {
                     {"ಕಿತ್ತಳೆ", "kittaLe", "orange", "🟠"}, {"ನೇರಳೆ", "neraLe", "purple", "🟣"}},
             {{"ಅನ್ನ", "anna", "cooked rice", "🍚"}, {"ಹಾಲು", "haalu", "milk", "🥛"}, {"ನೀರು", "neeru", "water", "💧"},
                     {"ಹಣ್ಣು", "haNNu", "fruit", "🍎"}, {"ಮೊಸರು", "mosaru", "curd", "🥣"}, {"ರೊಟ್ಟಿ", "rotti", "flatbread", "🫓"},
-                    {"ದೋಸೆ", "dose", "dosa", "🥞"}, {"ಸಕ್ಕರೆ", "sakkare", "sugar", "🍬"}}};
+                    {"ದೋಸೆ", "dose", "dosa", "🥞"}, {"ಸಕ್ಕರೆ", "sakkare", "sugar", "🍬"}},
+            {{"ನಾಯಿ", "naayi", "dog", "🐶"}, {"ಬೆಕ್ಕು", "bekku", "cat", "🐱"}, {"ಹಸು", "hasu", "cow", "🐄"}, {"ಆನೆ", "aane", "elephant", "🐘"},
+                    {"ಕುದುರೆ", "kudure", "horse", "🐴"}, {"ಕೋತಿ", "koti", "monkey", "🐒"}, {"ಹುಲಿ", "huli", "tiger", "🐯"},
+                    {"ಸಿಂಹ", "simha", "lion", "🦁"}, {"ಮೀನು", "meenu", "fish", "🐟"}, {"ಹಕ್ಕಿ", "hakki", "bird", "🐦"}},
+            {{"ಮಾವಿನ ಹಣ್ಣು", "maavina haNNu", "mango", "🥭"}, {"ಬಾಳೆಹಣ್ಣು", "baaLehaNNu", "banana", "🍌"}, {"ಸೇಬು", "sebu", "apple", "🍎"},
+                    {"ದ್ರಾಕ್ಷಿ", "draakshi", "grapes", "🍇"}, {"ಕಿತ್ತಳೆ ಹಣ್ಣು", "kittaLe haNNu", "orange", "🍊"}, {"ಟೊಮೆಟೊ", "Tomato", "tomato", "🍅"},
+                    {"ಆಲೂಗಡ್ಡೆ", "aaloogaDDe", "potato", "🥔"}, {"ಗಜ್ಜರಿ", "gajjari", "carrot", "🥕"}, {"ಈರುಳ್ಳಿ", "eeruLLi", "onion", "🧅"},
+                    {"ತೆಂಗಿನಕಾಯಿ", "tenginakaayi", "coconut", "🥥"}},
+            {{"ಮನೆ", "mane", "house", "🏠"}, {"ಬಾಗಿಲು", "baagilu", "door", "🚪"}, {"ಕಿಟಕಿ", "kiTaki", "window", "🪟"},
+                    {"ಕುರ್ಚಿ", "kurchi", "chair", "🪑"}, {"ಹಾಸಿಗೆ", "haasige", "bed", "🛏️"}, {"ದೀಪ", "deepa", "lamp", "🪔"},
+                    {"ಗಡಿಯಾರ", "gaDiyaara", "clock", "⏰"}, {"ಪುಸ್ತಕ", "pustaka", "book", "📕"}, {"ಕನ್ನಡಿ", "kannaDi", "mirror", "🪞"},
+                    {"ಚಮಚ", "chamacha", "spoon", "🥄"}},
+            {{"ಸೂರ್ಯ", "soorya", "sun", "☀️"}, {"ಚಂದ್ರ", "chandra", "moon", "🌙"}, {"ನಕ್ಷತ್ರ", "nakshatra", "star", "⭐"},
+                    {"ಮರ", "mara", "tree", "🌳"}, {"ಹೂವು", "hoovu", "flower", "🌸"}, {"ಮಳೆ", "maLe", "rain", "🌧️"},
+                    {"ಮೋಡ", "moDa", "cloud", "☁️"}, {"ನದಿ", "nadi", "river", "🏞️"}, {"ಬೆಟ್ಟ", "beTTa", "hill", "⛰️"}, {"ಸಮುದ್ರ", "samudra", "sea", "🌊"}},
+            {{"ಬಸ್ಸು", "bassu", "bus", "🚌"}, {"ರೈಲು", "railu", "train", "🚆"}, {"ವಿಮಾನ", "vimaana", "aeroplane", "✈️"},
+                    {"ದೋಣಿ", "doNi", "boat", "⛵"}, {"ಕಾರು", "kaaru", "car", "🚗"}, {"ಸೈಕಲ್", "saikal", "bicycle", "🚲"},
+                    {"ಆಟೋ", "aaTo", "auto-rickshaw", "🛺"}, {"ಹಡಗು", "haDagu", "ship", "🚢"}},
+            {{"ಅಂಗಿ", "angi", "shirt", "👕"}, {"ಚಡ್ಡಿ", "chaDDi", "shorts", "🩳"}, {"ಸೀರೆ", "seere", "saree", "🥻"},
+                    {"ಟೋಪಿ", "Topi", "cap", "🧢"}, {"ಚಪ್ಪಲಿ", "chappali", "sandals", "🩴"}, {"ಕಾಲುಚೀಲ", "kaalucheela", "socks", "🧦"},
+                    {"ಕೊಡೆ", "koDe", "umbrella", "☂️"}, {"ಕನ್ನಡಕ", "kannaDaka", "spectacles", "👓"}},
+            {{"ಓಡು", "ooDu", "run", "🏃"}, {"ತಿನ್ನು", "tinnu", "eat", "🍽️"}, {"ಕುಡಿ", "kuDi", "drink", "🥤"}, {"ಮಲಗು", "malagu", "sleep", "😴"},
+                    {"ಓದು", "oodu", "read", "📖"}, {"ಬರೆ", "bare", "write", "✍️"}, {"ಆಡು", "aaDu", "play", "⚽"}, {"ನಗು", "nagu", "laugh", "😂"},
+                    {"ಹಾಡು", "haaDu", "sing", "🎤"}, {"ಕುಣಿ", "kuNi", "dance", "💃"}},
+            {{"ಶಾಲೆ", "shaale", "school", "🏫"}, {"ಆಸ್ಪತ್ರೆ", "aaspatre", "hospital", "🏥"}, {"ಅಂಗಡಿ", "angaDi", "shop", "🏪"},
+                    {"ದೇವಸ್ಥಾನ", "devasthaana", "temple", "🛕"}, {"ಉದ್ಯಾನ", "udyaana", "park", "🌳"}, {"ಮಾರುಕಟ್ಟೆ", "maarukaTTe", "market", "🛒"},
+                    {"ಬ್ಯಾಂಕ್", "byaank", "bank", "🏦"}, {"ಅಂಚೆ ಕಚೇರಿ", "anche kacheri", "post office", "🏤"}},
+            {{"ಭಾನುವಾರ", "bhaanuvaara", "Sunday", "☀️"}, {"ಸೋಮವಾರ", "somavaara", "Monday", "🌙"}, {"ಮಂಗಳವಾರ", "mangaLavaara", "Tuesday", "🔴"},
+                    {"ಬುಧವಾರ", "budhavaara", "Wednesday", "🟢"}, {"ಗುರುವಾರ", "guruvaara", "Thursday", "🟡"}, {"ಶುಕ್ರವಾರ", "shukravaara", "Friday", "⚪"},
+                    {"ಶನಿವಾರ", "shanivaara", "Saturday", "🪐"}},
+            {{"ದೊಡ್ಡ", "doDDa", "big", "🐘"}, {"ಸಣ್ಣ", "saNNa", "small", "🐭"}, {"ಬಿಸಿ", "bisi", "hot", "🔥"}, {"ತಣ್ಣಗೆ", "taNNage", "cold", "🧊"},
+                    {"ಮೇಲೆ", "mele", "up", "⬆️"}, {"ಕೆಳಗೆ", "keLage", "down", "⬇️"}, {"ಒಳಗೆ", "oLage", "inside", "📥"}, {"ಹೊರಗೆ", "horage", "outside", "📤"},
+                    {"ಹಗಲು", "hagalu", "day", "🌞"}, {"ರಾತ್ರಿ", "raatri", "night", "🌃"}}};
 
     static final String[][][] HI_VOCAB = {
             {{"माँ", "maa", "mother", "👩"}, {"पिता", "pita", "father", "👨"}, {"दादा", "daada", "grandfather", "👴"},
@@ -95,7 +128,37 @@ final class IndicData {
                     {"बैंगनी", "baingani", "purple", "🟣"}},
             {{"चावल", "chaawal", "rice", "🍚"}, {"दूध", "doodh", "milk", "🥛"}, {"पानी", "paani", "water", "💧"}, {"फल", "phal", "fruit", "🍎"},
                     {"दही", "dahi", "curd", "🥣"}, {"रोटी", "roti", "flatbread", "🫓"}, {"दाल", "daal", "lentils", "🍲"},
-                    {"चीनी", "cheeni", "sugar", "🍬"}}};
+                    {"चीनी", "cheeni", "sugar", "🍬"}},
+            {{"कुत्ता", "kutta", "dog", "🐶"}, {"बिल्ली", "billi", "cat", "🐱"}, {"गाय", "gaay", "cow", "🐄"}, {"हाथी", "haathi", "elephant", "🐘"},
+                    {"घोड़ा", "ghoda", "horse", "🐴"}, {"बंदर", "bandar", "monkey", "🐒"}, {"बाघ", "baagh", "tiger", "🐯"}, {"शेर", "sher", "lion", "🦁"},
+                    {"मछली", "machhli", "fish", "🐟"}, {"चिड़िया", "chidiya", "bird", "🐦"}},
+            {{"आम", "aam", "mango", "🥭"}, {"केला", "kela", "banana", "🍌"}, {"सेब", "seb", "apple", "🍎"}, {"अंगूर", "angoor", "grapes", "🍇"},
+                    {"संतरा", "santara", "orange", "🍊"}, {"टमाटर", "tamaatar", "tomato", "🍅"}, {"आलू", "aaloo", "potato", "🥔"},
+                    {"गाजर", "gaajar", "carrot", "🥕"}, {"प्याज़", "pyaaz", "onion", "🧅"}, {"नारियल", "naariyal", "coconut", "🥥"}},
+            {{"घर", "ghar", "house", "🏠"}, {"दरवाज़ा", "darwaaza", "door", "🚪"}, {"खिड़की", "khidki", "window", "🪟"},
+                    {"कुर्सी", "kursi", "chair", "🪑"}, {"बिस्तर", "bistar", "bed", "🛏️"}, {"दीया", "diya", "lamp", "🪔"}, {"घड़ी", "ghadi", "clock", "⏰"},
+                    {"किताब", "kitaab", "book", "📕"}, {"आईना", "aaina", "mirror", "🪞"}, {"चम्मच", "chammach", "spoon", "🥄"}},
+            {{"सूरज", "sooraj", "sun", "☀️"}, {"चाँद", "chaand", "moon", "🌙"}, {"तारा", "taara", "star", "⭐"}, {"पेड़", "ped", "tree", "🌳"},
+                    {"फूल", "phool", "flower", "🌸"}, {"बारिश", "baarish", "rain", "🌧️"}, {"बादल", "baadal", "cloud", "☁️"},
+                    {"नदी", "nadi", "river", "🏞️"}, {"पहाड़", "pahaad", "mountain", "⛰️"}, {"समुद्र", "samudra", "sea", "🌊"}},
+            {{"बस", "bas", "bus", "🚌"}, {"रेलगाड़ी", "relgaadi", "train", "🚆"}, {"हवाई जहाज़", "havaai jahaaz", "aeroplane", "✈️"},
+                    {"नाव", "naav", "boat", "⛵"}, {"कार", "kaar", "car", "🚗"}, {"साइकिल", "saaikil", "bicycle", "🚲"},
+                    {"ऑटो", "auto", "auto-rickshaw", "🛺"}, {"जहाज़", "jahaaz", "ship", "🚢"}},
+            {{"कमीज़", "kameez", "shirt", "👕"}, {"निकर", "nikar", "shorts", "🩳"}, {"साड़ी", "saadi", "saree", "🥻"}, {"टोपी", "topi", "cap", "🧢"},
+                    {"चप्पल", "chappal", "sandals", "🩴"}, {"मोज़े", "moze", "socks", "🧦"}, {"छाता", "chhaata", "umbrella", "☂️"},
+                    {"चश्मा", "chashma", "spectacles", "👓"}},
+            {{"दौड़ना", "daudna", "run", "🏃"}, {"खाना", "khaana", "eat", "🍽️"}, {"पीना", "peena", "drink", "🥤"}, {"सोना", "sona", "sleep", "😴"},
+                    {"पढ़ना", "padhna", "read", "📖"}, {"लिखना", "likhna", "write", "✍️"}, {"खेलना", "khelna", "play", "⚽"},
+                    {"हँसना", "hansna", "laugh", "😂"}, {"गाना", "gaana", "sing", "🎤"}, {"नाचना", "naachna", "dance", "💃"}},
+            {{"विद्यालय", "vidyaalay", "school", "🏫"}, {"अस्पताल", "aspataal", "hospital", "🏥"}, {"दुकान", "dukaan", "shop", "🏪"},
+                    {"मंदिर", "mandir", "temple", "🛕"}, {"बगीचा", "bageecha", "park, garden", "🌳"}, {"बाज़ार", "baazaar", "market", "🛒"},
+                    {"बैंक", "baink", "bank", "🏦"}, {"डाकघर", "daakghar", "post office", "🏤"}},
+            {{"रविवार", "ravivaar", "Sunday", "☀️"}, {"सोमवार", "somvaar", "Monday", "🌙"}, {"मंगलवार", "mangalvaar", "Tuesday", "🔴"},
+                    {"बुधवार", "budhvaar", "Wednesday", "🟢"}, {"गुरुवार", "guruvaar", "Thursday", "🟡"}, {"शुक्रवार", "shukravaar", "Friday", "⚪"},
+                    {"शनिवार", "shanivaar", "Saturday", "🪐"}},
+            {{"बड़ा", "bada", "big", "🐘"}, {"छोटा", "chhota", "small", "🐭"}, {"गरम", "garam", "hot", "🔥"}, {"ठंडा", "thanda", "cold", "🧊"},
+                    {"ऊपर", "oopar", "up", "⬆️"}, {"नीचे", "neeche", "down", "⬇️"}, {"अंदर", "andar", "inside", "📥"}, {"बाहर", "baahar", "outside", "📤"},
+                    {"दिन", "din", "day", "🌞"}, {"रात", "raat", "night", "🌃"}}};
 
     static String[][][] vocab(String lang) {
         return lang.equals("kn") ? KN_VOCAB : HI_VOCAB;

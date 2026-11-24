@@ -230,6 +230,8 @@ final class HomeScreen {
 
         section(a, list, "📖 Learn to read", new Tile[]{
                 new Tile("🪜", "Phonics steps", PhonicsCourse.COLOR, PhonicsCourse.open(a)),
+                new Tile("🎈", "CVC games", CvcGames.COLOR, CvcGames.open(a)),
+                new Tile("🔠", "Word play", WordPlay.COLOR, WordPlay.open(a)),
                 new Tile("🎬", "Phonics videos", 0xFFE53935, menu(a, "Phonics videos", LessonScreen.COLOR,
                         new String[]{"2-letter words  ·  at, up, go", "3-letter words  ·  cat, sun", "4-letter words  ·  frog, fish", "5-letter words  ·  plant, train"},
                         new Runnable[]{LessonScreen.open(a, 0), LessonScreen.open(a, 1), LessonScreen.open(a, 2), LessonScreen.open(a, 3)},
@@ -269,7 +271,9 @@ final class HomeScreen {
         section(a, list, "🔢 Maths", new Tile[]{
                 new Tile("➕", "Maths", QuizScreen.COLORS[QuizScreen.MATHS], maths(a)),
                 new Tile("✖️", "Times tables", TablesScreen.COLOR, TablesScreen.open(a)),
-                new Tile("🔟", "Numbers", 0xFF1E88E5, cards(a, Data.NUMBERS, "Numbers", 0xFF1E88E5))});
+                new Tile("🔟", "Numbers", 0xFF1E88E5, cards(a, Data.NUMBERS, "Numbers", 0xFF1E88E5)),
+                new Tile("🕒", "Tell the time", TimeMoney.CLOCK_COLOR, TimeMoney.clock(a)),
+                new Tile("💰", "Money ₹", TimeMoney.MONEY_COLOR, TimeMoney.money(a))});
 
         section(a, list, "❓ Quiz Time", new Tile[]{
                 new Tile("❓", "Quiz Time", QuizScreen.QUIZ_COLOR, quizTime(a)),
@@ -279,7 +283,14 @@ final class HomeScreen {
                                 QuizScreen.open(a, QuizScreen.PICWORD), QuizScreen.open(a, QuizScreen.ODD)},
                         new int[]{0, 1, 0, 0}))});
 
+        section(a, list, "🌍 Discover", new Tile[]{
+                new Tile("🌍", "Fact explorer", Facts.COLOR, Facts.open(a)),
+                new Tile("🔎", "Word search", WordSearch.COLOR, WordSearch.open(a))});
+
         section(a, list, "🏠 Play & make", new Tile[]{
+                new Tile("🎹", "Music studio", MusicStudio.COLOR, MusicStudio.open(a)),
+                new Tile("🤖", "Code the robot", CodeRobot.COLOR, CodeRobot.open(a)),
+                new Tile("✨", "Glow doodle", GlowDoodle.COLOR, GlowDoodle.open(a)),
                 new Tile("🧱", "Blockhaven Mini", BlockGame.COLOR, BlockGame.open(a)),
                 new Tile("🏎️", "Turbo Circuit Mini", RaceGame.COLOR, RaceGame.open(a)),
                 new Tile("🔍", "Scavenger hunt", HuntScreen.COLOR, HuntScreen.shelf(a)),
@@ -291,8 +302,8 @@ final class HomeScreen {
                 new Tile("✂️", "Crafts", GuideScreen.CRAFT, GuideScreen.shelf(a, false))});
 
         section(a, list, "🗺️ Kannada & Hindi", new Tile[]{
-                new Tile("ಅ", "Kannada", QuizScreen.COLORS[QuizScreen.KANNADA], language(a, true)),
-                new Tile("अ", "Hindi", QuizScreen.COLORS[QuizScreen.HINDI], language(a, false)),
+                new Tile("ಅ", "Kannada", QuizScreen.COLORS[QuizScreen.KANNADA], a.withVoice("kn", language(a, true))),
+                new Tile("अ", "Hindi", QuizScreen.COLORS[QuizScreen.HINDI], a.withVoice("hi", language(a, false))),
                 new Tile("🕉️", "Daily slokas", SlokaScreen.COLOR, SlokaScreen.shelf(a)),
                 new Tile("▶️", "My videos", 0xFFC62828, () -> a.show(ParentScreen.videos(a), false, 0xFFC62828))});
 

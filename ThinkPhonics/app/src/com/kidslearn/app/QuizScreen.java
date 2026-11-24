@@ -762,11 +762,23 @@ final class QuizScreen {
         List<String[]> all = new ArrayList<>();
         for (String[][] theme : IndicData.vocab(lang)) all.addAll(Arrays.asList(theme));
         String[][] arr = all.toArray(new String[0][]);
-        int[] ix = fourDistinct(arr, 0);
+        int[] ix;
+        String[] r;
+        while (true) {
+            // no other choice may share the answer's picture or meaning (☀️ sun / ☀️ Sunday, orange colour / orange fruit)
+            ix = fourDistinct(arr, 0);
+            r = arr[ix[0]];
+            boolean clash = false;
+            for (int k = 1; k < 4; k++)
+                if (arr[ix[k]][3].equals(r[3]) || arr[ix[k]][2].equalsIgnoreCase(r[2])) clash = true;
+            if (!clash) break;
+        }
         List<String> vals = new ArrayList<>();
         for (int i : ix) vals.add(arr[i][0]);
-        String[] r = arr[ix[0]];
-        if (rnd.nextBoolean()) {
+        int samePic = 0;
+        for (String[] w : arr) if (w[3].equals(r[3])) samePic++;
+        boolean day = r[2].endsWith("day") && r[2].length() > 3 && Character.isUpperCase(r[2].charAt(0));
+        if (samePic == 1 && !day && rnd.nextBoolean()) {
             q.prompt = "Which word is this?";
             q.visual = r[3];
             q.say = null;

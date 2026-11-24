@@ -26,7 +26,7 @@ final class PhonicsCourse {
     static final int COLOR = 0xFF1565C0;
 
     static final String[] STEPS = {"s a t p i n", "m d g o c k", "ck e u r", "h b f ff l ll ss", "j v w x",
-            "y z zz qu", "ch sh th ng", "ai ee igh oa oo", "ar or ur ow oi", "ear air er"};
+            "y z zz qu", "ch sh th ng", "ai ee igh oa oo", "ar or ur ow oi", "ear air er", "ay ou ie ea", "oy ir ue aw", "wh ph ew oe au ey"};
 
     /** sound spelling | how it sounds | example word | picture */
     private static final String[] SOUNDS = {
@@ -39,7 +39,10 @@ final class PhonicsCourse {
             "ch|chuh|chick|🐥", "sh|shh|ship|🚢", "th|thuh|thumb|👍", "ng|nng|ring|💍",
             "ai|ay|rain|🌧️", "ee|eee|bee|🐝", "igh|eye|night|🌃", "oa|oh|boat|⛵", "oo|ooh|moon|🌙",
             "ar|ar|car|🚗", "or|or|fork|🍴", "ur|er|surf|🏄", "ow|ow|cow|🐄", "oi|oy|coin|🪙",
-            "ear|ear|ear|👂", "air|air|hair|💇", "er|er|her|👩"};
+            "ear|ear|ear|👂", "air|air|hair|💇", "er|er|her|👩",
+            "ay|ay|day|☀️", "ou|ow|cloud|☁️", "ie|eye|pie|🥧", "ea|eee|sea|🌊",
+            "oy|oy|boy|👦", "ir|er|girl|👧", "ue|ooh|blue|🔵", "aw|or|saw|🪚",
+            "wh|wuh|wheel|🛞", "ph|fff|dolphin|🐬", "ew|you|new|🆕", "oe|oh|toe|🦶", "au|or|launch|🚀", "ey|eee|key|🔑"};
 
     /** Words split into sounds with "-", and a picture when there is a clear one. */
     private static final String[] WORDS = {
@@ -53,16 +56,24 @@ final class PhonicsCourse {
             "r-ai-n|🌧️", "t-ai-l|", "b-ee|🐝", "s-ee|👀", "f-ee-t|🦶", "n-igh-t|🌃", "l-igh-t|💡", "b-oa-t|⛵", "g-oa-t|🐐", "c-oa-t|🧥",
             "m-oo-n|🌙", "f-oo-d|🍲", "b-oo-t|👢", "sh-ee-p|🐑",
             "c-ar|🚗", "f-ar-m|🚜", "s-t-ar|⭐", "f-or-k|🍴", "c-or-n|🌽", "s-ur-f|🏄", "t-ur-n|", "c-ow|🐄", "d-ow-n|⬇️", "c-oi-n|🪙", "ow-l|🦉",
-            "ear|👂", "h-ear|", "n-ear|", "f-ear|😨", "h-air|💇", "ch-air|🪑", "f-air|", "h-er|", "f-er-n|🌿"};
+            "ear|👂", "h-ear|", "n-ear|", "f-ear|😨", "h-air|💇", "ch-air|🪑", "f-air|", "h-er|", "f-er-n|🌿",
+            "d-ay|☀️", "p-l-ay|", "s-ay|", "t-r-ay|", "c-l-ou-d|☁️", "m-ou-th|👄", "sh-ou-t|📢", "ou-t|", "p-ie|🥧", "t-ie|👔",
+            "s-ea|🌊", "t-ea|🍵", "ea-t|", "l-ea-f|🍃", "b-ea-ch|🏖️",
+            "b-oy|👦", "t-oy|🧸", "j-oy|", "g-ir-l|👧", "b-ir-d|🐦", "sh-ir-t|👕", "f-ir-s-t|🥇", "b-l-ue|🔵", "g-l-ue|", "c-l-ue|🔍",
+            "s-aw|🪚", "p-aw|🐾", "d-r-aw|✏️", "c-r-aw-l|",
+            "wh-ee-l|🛞", "wh-i-p|", "wh-e-n|", "d-o-l-ph-i-n|🐬", "g-r-a-ph|📈", "n-ew|🆕", "f-ew|", "ch-ew|", "t-oe|🦶",
+            "l-au-n-ch|🚀", "h-au-l|", "k-ey|🔑", "d-o-n-k-ey|"};
 
     static final String[][] TRICKY = {{"I", "the"}, {"to", "no", "go"}, {"into", "put"}, {"he", "she", "we", "me", "be"},
             {"was", "my", "you"}, {"they", "all", "are"}, {"her", "said", "so"}, {"have", "like", "some"},
-            {"come", "were", "there"}, {"little", "one", "do", "what"}};
+            {"come", "were", "there"}, {"little", "one", "do", "what"},
+            {"oh", "their", "people"}, {"Mr", "Mrs", "looked"}, {"called", "asked", "could"}};
 
     /** A sentence for each step, using only the sounds and tricky words taught so far. */
     static final String[] SENTENCES = {"Sit, Pip, sit!", "The cat is on the mat.", "The duck can run.", "He has a red bell.",
             "The fox is in the box.", "Yes, it is a quiz!", "She has a fish and a ship.", "The goat can see the moon at night.",
-            "The cow is on the farm.", "Her hair is near her ear."};
+            "The cow is on the farm.", "Her hair is near her ear.",
+            "We eat a pie on the beach.", "The girl and the boy draw a blue bird.", "When did the dolphin get a new key?"};
 
     /** One sound, several spellings: sound, spellings, examples. */
     private static final String[][] FAMILIES = {
@@ -227,14 +238,14 @@ final class PhonicsCourse {
         return page;
     }
 
-    private static TextView tool(MainActivity a, String label, Runnable r) {
+    static TextView tool(MainActivity a, String label, Runnable r) {
         TextView t = Ui.text(a, label, 16, Ui.INK, true);
         t.setBackground(Ui.round(Color.WHITE, Ui.dp(a, 14)));
         Ui.click(t, r);
         return t;
     }
 
-    private static TextView tile(MainActivity a, String g, int color) {
+    static TextView tile(MainActivity a, String g, int color) {
         TextView t = Ui.text(a, g, 38, Color.WHITE, true);
         t.setBackground(Ui.tile(a, color, 14));
         t.setMinWidth(Ui.dp(a, 58));

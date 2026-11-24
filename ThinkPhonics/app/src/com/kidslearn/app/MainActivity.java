@@ -69,6 +69,7 @@ public class MainActivity extends Activity {
         speaker.setRate(prefs.getFloat("rate", 0.85f));
         speaker.setPitch(prefs.getFloat("pitch", 1.1f));
         for (String l : new String[]{"en", "kn", "hi"}) speaker.setVoice(l, prefs.getString("voice_" + l, null));
+        speaker.missing = lang -> offerVoice(lang, false);
         root = new FrameLayout(this);
         setContentView(root);
         home();
@@ -189,6 +190,77 @@ public class MainActivity extends Activity {
         }
     }
 
+    // ---- missing Kannada / Hindi voice ----
+
+    private final java.util.Set<String> askedVoice = new java.util.HashSet<>();
+    private boolean voiceInstallPending;
+
+    static String langName(String lang) {
+        return lang.equals("kn") ? "Kannada" : lang.equals("hi") ? "Hindi" : "English";
+    }
+
+    /** Opens a language section: if the phone has no voice for it, offer to install one first. */
+    Runnable withVoice(final String lang, final Runnable go) {
+        return () -> {
+            go.run();
+            if (speaker.started() && !speaker.available(lang)) offerVoice(lang, false);
+        };
+    }
+
+    /**
+     * Asks to install the text-to-speech voice for a language. Asked once per app run for each language, unless a parent
+     * opens it on purpose (force) from the parents area.
+     */
+    void offerVoice(final String lang, boolean force) {
+        if (isFinishing() || timeUp) return;
+        if (!force && (!askedVoice.add(lang) || prefs.getBoolean("noVoiceAsk_" + lang, false))) return;
+        final String name = langName(lang);
+        new android.app.AlertDialog.Builder(this)
+                .setTitle("🔈 " + name + " voice is not installed")
+                .setMessage("To hear " + name + " letters and words, this phone needs the free " + name + " text-to-speech voice.\n\n"
+                        + "1. Tap “Install voice”.\n2. Choose " + name + " (India) and tap download.\n3. Come back to ThinkPhonics.\n\n"
+                        + "If " + name + " is not in the list, tap “Google voices” to get “Speech Services by Google”, then choose it in "
+                        + "Settings › Text-to-speech.")
+                .setPositiveButton("Install voice", (d, w) -> installVoice())
+                .setNeutralButton("Google voices", (d, w) -> {
+                    voiceInstallPending = true;
+                    openStore("com.google.android.tts");
+                })
+                .setNegativeButton(force ? "Close" : "Not now", null)
+                .show();
+    }
+
+    /** Opens the voice engine's own "install voice data" screen, falling back to the phone's text-to-speech settings. */
+    void installVoice() {
+        voiceInstallPending = true;
+        Intent i = new Intent(android.speech.tts.TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA);
+        String engine = speaker.engine();
+        if (engine != null) i.setPackage(engine);
+        try {
+            startActivity(i);
+            return;
+        } catch (ActivityNotFoundException | SecurityException ignored) {
+        }
+        try {
+            startActivity(new Intent("com.android.settings.TTS_SETTINGS"));
+            return;
+        } catch (ActivityNotFoundException | SecurityException ignored) {
+        }
+        try {
+            startActivity(new Intent(android.provider.Settings.ACTION_SETTINGS));
+        } catch (ActivityNotFoundException e) {
+            Toast.makeText(this, "Open Settings › Text-to-speech on the phone to add the voice", Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void openStore(String pkg) {
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + pkg)));
+        } catch (ActivityNotFoundException e) {
+            openLink("https://play.google.com/store/apps/details?id=" + pkg);
+        }
+    }
+
     // ---- small helpers for screens ----
 
     /** Called while a screen is being built: stops its camera, microphone, player or read-along when the child leaves it. */
@@ -297,6 +369,12 @@ public class MainActivity extends Activity {
             awaySince = 0;
         }
         mark = now;
+        if (voiceInstallPending) {
+            // a newly downloaded voice is only seen after the voice engine starts again
+            voiceInstallPending = false;
+            askedVoice.clear();
+            speaker.restart();
+        }
         checkLimit();
         handler.removeCallbacks(tick);
         handler.postDelayed(tick, 15000);
