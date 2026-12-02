@@ -43,6 +43,8 @@ public class MainActivity extends Activity {
     final Random rnd = new Random();
     /** Stops the camera, microphone or player of the current screen; run when the screen changes or the app is paused. */
     private Runnable cleanup, nextCleanup;
+    /** Run when the app comes back to the front, for the screen that is showing (cleared when the screen changes). */
+    Runnable resumeHook;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final SparseArray<Result> results = new SparseArray<>();
     private final SparseArray<Runnable> perms = new SparseArray<>();
@@ -93,6 +95,7 @@ public class MainActivity extends Activity {
         if (cleanup != null) cleanup.run();
         cleanup = nextCleanup;
         nextCleanup = null;
+        resumeHook = null;
         speaker.stop();
         InputMethodManager imm = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
         if (imm != null) imm.hideSoftInputFromWindow(root.getWindowToken(), 0);
@@ -375,6 +378,7 @@ public class MainActivity extends Activity {
             askedVoice.clear();
             speaker.restart();
         }
+        if (resumeHook != null) resumeHook.run();
         checkLimit();
         handler.removeCallbacks(tick);
         handler.postDelayed(tick, 15000);

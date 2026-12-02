@@ -266,7 +266,8 @@ final class HomeScreen {
                 new Tile("🕰️", "Tenses", 0xFF6A1B9A, menu(a, "Tenses", 0xFF6A1B9A,
                         new String[]{"🔤  English tenses", "ಕ  ಕನ್ನಡ ಕಾಲಗಳು", "क  हिंदी काल"},
                         new Runnable[]{WordScreens.tenses(a, "en"), WordScreens.tenses(a, "kn"), WordScreens.tenses(a, "hi")}), 2),
-                new Tile("🔗", "Match the following", PairGame.COLOR, matchAll(a))});
+                new Tile("🔗", "Match the following", PairGame.COLOR, matchAll(a)),
+                new Tile("🐝", "Spelling & typing", WebGames.SPELL_COLOR, WebGames.spelling(a))});
 
         section(a, list, "🔢 Maths", new Tile[]{
                 new Tile("➕", "Maths", QuizScreen.COLORS[QuizScreen.MATHS], maths(a)),
@@ -288,6 +289,7 @@ final class HomeScreen {
                 new Tile("🔎", "Word search", WordSearch.COLOR, WordSearch.open(a))});
 
         section(a, list, "🏠 Play & make", new Tile[]{
+                new Tile("🎮", "Games corner", WebGames.GAMES_COLOR, WebGames.games(a)),
                 new Tile("🎹", "Music studio", MusicStudio.COLOR, MusicStudio.open(a)),
                 new Tile("🤖", "Code the robot", CodeRobot.COLOR, CodeRobot.open(a)),
                 new Tile("✨", "Glow doodle", GlowDoodle.COLOR, GlowDoodle.open(a)),

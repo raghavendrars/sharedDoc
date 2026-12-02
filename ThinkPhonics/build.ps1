@@ -1,8 +1,8 @@
 # Builds dist\ThinkPhonics.apk.
 #   .\build.ps1                          -> app is called "ThinkPhonics" on the phone
 #   .\build.ps1 -AppName "Chintu Learns"  -> any name you like under the icon
-#   .\build.ps1 -Version 1.2 -Code 3       -> next release: raise both so phones see it as newer
-param([string]$AppName = "ThinkPhonics", [string]$Version = "1.1", [int]$Code = 2)
+#   .\build.ps1 -Version 1.3 -Code 4       -> next release: raise both so phones see it as newer
+param([string]$AppName = "ThinkPhonics", [string]$Version = "1.2", [int]$Code = 3)
 
 $ErrorActionPreference = "Stop"
 $root  = $PSScriptRoot
@@ -50,6 +50,16 @@ Run "Convert to dex" { & "$bt\d8.bat" --release --lib $jar --min-api 26 --output
 
 Push-Location "$b\dex"
 try { Run "Add code to APK" { & "$bt\aapt.exe" add "$b\base.apk" classes.dex | Out-Null } } finally { Pop-Location }
+
+# Web pages for the Games corner and Spelling & typing (app\assets\www). Added with forward-slash names
+# (assets/www/app.js): Android cannot find files stored with Windows backslashes.
+if (Test-Path "$root\app\assets") {
+    Push-Location "$root\app"
+    try {
+        $assets = Get-ChildItem "assets" -Recurse -File | ForEach-Object { (Resolve-Path -Relative $_.FullName).Substring(2).Replace('\', '/') }
+        Run "Add web pages to APK" { & "$bt\aapt.exe" add "$b\base.apk" $assets | Out-Null }
+    } finally { Pop-Location }
+}
 Run "Align" { & "$bt\zipalign.exe" -f -p 4 "$b\base.apk" "$b\aligned.apk" }
 
 # Signing key: created once and reused, so later builds install as updates over the old one. Keep the keystore folder safe.

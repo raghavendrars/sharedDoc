@@ -344,3 +344,6 @@ i.g { background: #8B5CF6; }
 .mv-emoji { font-size: 110px; animation: bob 1.2s infinite; }
 @keyframes bob { 50% { transform: translateY(-14px); } }
 .mv-clock { font-size: 64px; font-weight: 800; color: #EF476F; }
+
+/* Inside ThinkPhonics: the host app shows the time left, so hide this bar pill. */
+.embed #left { display: none; }

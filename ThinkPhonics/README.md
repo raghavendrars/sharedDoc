@@ -2,14 +2,21 @@
 
 An offline learning app for children from pre-school to Class 5: phonics, reading, maths, Kannada, Hindi, games and creative play. Everything runs on the phone with no account. Pictures are emoji and every sound is spoken by the phone's text-to-speech voice or made in code, so the app has no image or audio files.
 
+ThinkPhonics is the one app for this project. The games from the former **Kids Learn** app (KidsLearnApp) are merged into it, so there is a single app, a single APK and a single version number.
+
 ## What's inside
 
 - **Learn to read:** Phonics steps (13 steps, from s a t p i n to wh ph ew oe au ey), CVC games (sound mixer, sound it out, balloon pop, middle vowel, word builder, word family wheel, short-vowel stories), Word play (sound pop, sound bingo, big & small letters, ABC order, sorting games, capital letters & full stops, word endings), phonics videos, Speak & Lips, Write & Say, sentences, read-along and sight words.
+- **Words:** 2-letter words, word bank, tenses, match the following, and Spelling & typing (Spelling Bee, Typing Fun).
 - **Maths:** times tables, sums, Tell the time (read and set an analogue clock), Money in rupees (count coins and notes, pay at a shop).
 - **Discover:** Fact explorer (animals, space, body, plants, India, Earth & weather, with quizzes) and Word search.
-- **Play & make:** Music studio (piano with Sa Re Ga Ma, beat maker, learn a song), Code the robot (arrow blocks and repeats), Glow doodle (neon drawing with mirror and replay), Blockhaven Mini, Turbo Circuit Mini, and more.
+- **Play & make:** Games corner (Math Hero, Block Fit, Shape Puzzles, Little Chef, Feed the Monster, Memory Match, Pretend Town, Explore Science, Riddles & Jokes, Move Break), Music studio (piano with Sa Re Ga Ma, beat maker, learn a song), Code the robot (arrow blocks and repeats), Glow doodle (neon drawing with mirror and replay), Blockhaven Mini, Turbo Circuit Mini, and more.
 - **Kannada & Hindi:** letters, gunitakshara / barakhadi, 14 vocabulary themes, everyday sentences and games. If the phone has no Kannada or Hindi voice, the app offers to install one.
 - **Parents (PIN):** class, daily time limit, game rules, voices, scores and backup.
+
+## How the merged games work
+
+The Kids Learn games are web pages in `app/assets/www`. ThinkPhonics opens one game at a time in a built-in web view (`WebGames.java`) and stays in charge: the game uses ThinkPhonics's voice, class and stars, the parents' time limit applies, and the game's back button returns to the ThinkPhonics menu. The pages can still be opened in a desktop browser for testing (`app/assets/www/index.html`).
 
 ## Build (Windows)
 
@@ -18,7 +25,7 @@ The build script uses the JDK and Android SDK in `D:\games\android-tools` and do
 ```powershell
 .\build.ps1                          # app is called "ThinkPhonics" on the phone
 .\build.ps1 -AppName "Chintu Learns"  # any name you like under the icon
-.\build.ps1 -Version 1.2 -Code 3      # next release: raise both so phones see it as newer
+.\build.ps1 -Version 1.3 -Code 4      # next release: raise both so phones see it as newer
 ```
 
 The signed APK is written to `dist\ThinkPhonics.apk`. On the first build a signing key is created in `keystore\`. Keep that folder safe and out of git, because later builds must use the same key to install as updates.

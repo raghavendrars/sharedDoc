@@ -12,6 +12,20 @@
     scores: [], videos: [], lastDay: '', streak: 0 }, S || {});
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
 
+  /* ---------- inside ThinkPhonics ----------
+     ThinkPhonics opens one game at a time as index.html#play=<screen>&cls=<1-5>. The host app owns the class, the
+     stars, the time limit and the PIN, so here the setup, PIN, home and time lock are skipped, and leaving the game
+     (its back button, or any link to another screen) closes the game and returns to ThinkPhonics. */
+  var EMBED = (location.hash.match(/play=([a-z]+)/) || [])[1] || null;
+  if (EMBED) {
+    fresh = false;
+    S.pin = S.pin || '0000';
+    S.limit = 0;
+    S.cls = Math.min(5, Math.max(1, +((location.hash.match(/cls=(\d)/) || [])[1] || S.cls) || 1));
+    try { if (window.Android && Android.stars) S.stars = +Android.stars() || 0; } catch (e) { }
+    document.documentElement.className += ' embed';
+  }
+
   function dayStr(d) {
     d = d || new Date();
     return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
@@ -48,7 +62,10 @@
     }
     setTimeout(function () { fx.innerHTML = ''; }, 2600);
   }
-  function addStars(n) { S.stars += n; save(); }
+  function addStars(n) {
+    S.stars += n; save();
+    try { if (EMBED && window.Android && Android.addStars) Android.addStars(n); } catch (e) { }
+  }
 
   /* ---------- speech out ---------- */
   var ttsResolve = null, ttsTimer = null, ttsId = 0;
@@ -188,6 +205,7 @@
   function runLeave() { var f = leaveFn; leaveFn = null; if (f) { try { f(); } catch (e) { } } }
   function go(name, arg) {
     runLeave(); runId++; stopSay(); stopCam(); stopRec(); listenCb = null;
+    if (EMBED && name !== EMBED) { save(); try { if (window.Android) Android.exit(); } catch (e) { } return; }
     cur = name; cat = CATS[name] || null;
     screens[name](arg);
     window.scrollTo(0, 0);
@@ -924,5 +942,8 @@
     S.streak = S.lastDay === dayStr(y) ? S.streak + 1 : 1;
     S.lastDay = today; save();
   }
-  window.addEventListener('load', function () { if (fresh || !S.pin) go('setup'); else { go('home'); if (secondsLeft() <= 0) lock(); } });
+  window.addEventListener('load', function () {
+    if (EMBED) { if (screens[EMBED]) go(EMBED); else { try { Android.exit(); } catch (e) { } } return; }
+    if (fresh || !S.pin) go('setup'); else { go('home'); if (secondsLeft() <= 0) lock(); }
+  });
 })();
