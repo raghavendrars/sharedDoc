@@ -18,6 +18,7 @@ The build script uses the JDK and Android SDK in `D:\games\android-tools` and do
 ```powershell
 .\build.ps1                          # app is called "ThinkPhonics" on the phone
 .\build.ps1 -AppName "Chintu Learns"  # any name you like under the icon
+.\build.ps1 -Version 1.2 -Code 3      # next release: raise both so phones see it as newer
 ```
 
 The signed APK is written to `dist\ThinkPhonics.apk`. On the first build a signing key is created in `keystore\`. Keep that folder safe and out of git, because later builds must use the same key to install as updates.

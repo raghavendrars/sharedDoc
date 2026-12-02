@@ -1,7 +1,8 @@
 # Builds dist\ThinkPhonics.apk.
 #   .\build.ps1                          -> app is called "ThinkPhonics" on the phone
 #   .\build.ps1 -AppName "Chintu Learns"  -> any name you like under the icon
-param([string]$AppName = "ThinkPhonics")
+#   .\build.ps1 -Version 1.2 -Code 3       -> next release: raise both so phones see it as newer
+param([string]$AppName = "ThinkPhonics", [string]$Version = "1.1", [int]$Code = 2)
 
 $ErrorActionPreference = "Stop"
 $root  = $PSScriptRoot
@@ -38,7 +39,7 @@ $xml = [regex]::Replace($xml, '<string name="app_name">.*?</string>', { param($m
 Run "Compile resources" { & "$bt\aapt2.exe" compile --dir "$b\res" -o "$b\res.zip" }
 Run "Link resources" {
     & "$bt\aapt2.exe" link -o "$b\base.apk" -I $jar --manifest "$root\app\AndroidManifest.xml" --java "$b\gen" `
-        --min-sdk-version 26 --target-sdk-version 34 --version-code 1 --version-name "1.0" "$b\res.zip"
+        --min-sdk-version 26 --target-sdk-version 34 --version-code $Code --version-name $Version "$b\res.zip"
 }
 
 $sources = Get-ChildItem "$root\app\src", "$b\gen" -Recurse -Filter *.java | ForEach-Object { '"' + $_.FullName.Replace('\', '/') + '"' }
@@ -71,4 +72,4 @@ Run "Verify" { & "$bt\apksigner.bat" verify $apk }
 
 $size = [math]::Round((Get-Item $apk).Length / 1KB)
 Write-Host ""
-Write-Host "Built $apk ($size KB), app name: $AppName"
+Write-Host "Built $apk ($size KB), app name: $AppName, version $Version (code $Code)"
