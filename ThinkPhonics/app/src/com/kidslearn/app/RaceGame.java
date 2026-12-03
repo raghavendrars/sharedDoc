@@ -39,6 +39,29 @@ final class RaceGame {
     static final float[] CAR_CABLEN = {1.9f, 2.0f, 1.7f, 1.9f, 1.6f, 1.4f};
     static final float[] CAR_CABOFF = {-0.35f, -0.10f, -0.45f, -0.20f, -0.15f, 0.00f};
     static final boolean[] CAR_SPOILER = {false, false, false, true, true, true};
+    // heights for the 3D view (from the PC game)
+    static final float[] CAR_BODYH = {0.70f, 0.65f, 0.70f, 0.72f, 0.52f, 0.45f};
+    static final float[] CAR_CABH = {0.60f, 0.55f, 0.50f, 0.58f, 0.42f, 0.38f};
+    static final float[] CAR_WHEELR = {0.33f, 0.34f, 0.38f, 0.37f, 0.36f, 0.37f};
+
+    // garage parts (as in the PC game): each car has its own parts, levels 0 to MAX_TIER
+    static final int MAX_TIER = 3;
+    static final String[] PART_NAME = {"Engine", "Turbo", "Gearbox", "Tyres", "Brakes", "Nitro"};
+    static final String[] PART_ICON = {"⚙️", "🌀", "🔧", "🛞", "🛑", "🚀"};
+    static final String[] PART_EFFECT = {"Top speed + acceleration", "Acceleration", "Top speed", "Cornering grip", "Braking power",
+            "Bigger boost tank"};
+    static final int[] PART_PRICE = {25, 18, 18, 15, 10, 22};
+
+    static int partPrice(int car, int part, int tier) {
+        return Math.round(PART_PRICE[part] * tier * (1 + 0.6f * car));
+    }
+
+    /** The parts fitted to a car, levels 0..MAX_TIER, in PART_NAME order. */
+    static int[] parts(MainActivity a, int car) {
+        int[] out = new int[PART_NAME.length];
+        for (int i = 0; i < out.length; i++) out[i] = Math.max(0, Math.min(MAX_TIER, a.prefs.getInt("tc_part_" + car + "_" + i, 0)));
+        return out;
+    }
 
     // tracks
     static final String[] TRACK_NAME = {"Meadow Oval", "Dune Circuit", "Frost Pass", "Neon City", "Sunset Ridge"};
@@ -51,6 +74,9 @@ final class RaceGame {
     static final int[] TRACK_GROUND = {0xFF48963E, 0xFFD6B470, 0xFFE8EEF5, 0xFF1E2028, 0xFF786E3C};
     static final int[] TRACK_ROAD = {0xFF3E3E44, 0xFF4E4640, 0xFF545862, 0xFF32323A, 0xFF423C40};
     static final int[] TRACK_SKY = {0xFF46A0E6, 0xFFF0AA5A, 0xFF78A0D2, 0xFF080A20, 0xFF5A3C8C};
+    static final int[] TRACK_SKY_LOW = {0xFFBEE1FA, 0xFFFAE1AA, 0xFFE1EBF5, 0xFF301E50, 0xFFFF965A};
+    /** Upgrade level of the computer cars' parts on each track (as in the PC game). */
+    static final int[] TRACK_AI_PARTS = {0, 1, 1, 2, 2};
     static final float[][] TRACK_PTS = {
             {0, 0, 140, 0, 230, 25, 270, 95, 230, 165, 140, 190, 0, 190, -90, 165, -130, 95, -90, 25},
             {0, 0, 120, 0, 200, -30, 280, 10, 300, 100, 240, 170, 160, 140, 90, 170, 40, 250, -60, 260, -130, 190, -140, 90, -90, 20},
@@ -60,7 +86,9 @@ final class RaceGame {
                     -90, 85, -100, 50, -90, 15, -50, 0},
             {0, 0, 160, 0, 250, -40, 340, 0, 370, 90, 320, 160, 230, 150, 170, 100, 110, 110, 80, 170, 130, 230, 220, 240, 310, 260,
                     350, 330, 290, 400, 170, 390, 50, 360, -50, 300, -110, 210, -70, 130, -130, 70, -100, 10}};
-    static final float[] SHARE = {1f, 0.6f, 0.4f, 0.25f};
+    /** Prize share for 1st to 6th place (as in the PC game). */
+    static final float[] SHARE = {1f, 0.6f, 0.4f, 0.25f, 0.15f, 0.1f};
+    static final String[] ORD = {"", "1st", "2nd", "3rd", "4th", "5th", "6th"};
 
     private RaceGame() {
     }
@@ -117,6 +145,11 @@ final class RaceGame {
         hs.addView(row);
         list.addView(hs);
 
+        list.addView(heading(a, "🔧 Garage · " + CAR_NAME[sel]));
+        list.addView(Ui.text(a, "Upgrade your car with coins. Each part has 3 levels.", 14, 0xFFBBDEFB, false));
+        int[] fitted = parts(a, sel);
+        for (int i = 0; i < PART_NAME.length; i++) list.addView(partRow(a, sel, i, fitted[i]), Ui.lp(a, Ui.MATCH, Ui.WRAP, 0, 3));
+
         list.addView(heading(a, "🏁 Pick a track"));
         for (int t = 0; t < TRACK_NAME.length; t++) list.addView(trackCard(a, t), Ui.lp(a, Ui.MATCH, Ui.WRAP, 0, 5));
 
@@ -168,6 +201,64 @@ final class RaceGame {
             }
         });
         return card;
+    }
+
+    /** One garage row: icon, part name and what it does, level dots, and the price of the next level. */
+    private static View partRow(final MainActivity a, final int car, final int part, final int tier) {
+        LinearLayout row = new LinearLayout(a);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        int p = Ui.dp(a, 8);
+        row.setPadding(p, p, p, p);
+        row.setBackground(Ui.round(Color.WHITE, Ui.dp(a, 14)));
+        row.addView(Ui.text(a, PART_ICON[part], 26, Ui.INK, false), new LinearLayout.LayoutParams(Ui.dp(a, 44), Ui.WRAP));
+        LinearLayout info = new LinearLayout(a);
+        info.setOrientation(LinearLayout.VERTICAL);
+        TextView name = Ui.text(a, PART_NAME[part] + "   " + dots(tier), 17, Ui.INK, true);
+        name.setGravity(Gravity.START);
+        info.addView(name);
+        TextView eff = Ui.text(a, PART_EFFECT[part], 12, 0xFF607D8B, false);
+        eff.setGravity(Gravity.START);
+        info.addView(eff);
+        row.addView(info, Ui.lp(0, Ui.WRAP, 1));
+        final boolean max = tier >= MAX_TIER;
+        final int price = max ? 0 : partPrice(car, part, tier + 1);
+        TextView buy = Ui.text(a, max ? "MAX" : "🪙 " + price, 16, max ? 0xFF2E7D32 : Ui.INK, true);
+        buy.setBackground(Ui.round(max ? 0xFFC8E6C9 : 0xFFFFE082, Ui.dp(a, 12)));
+        buy.setPadding(Ui.dp(a, 12), Ui.dp(a, 8), Ui.dp(a, 12), Ui.dp(a, 8));
+        row.addView(buy);
+        final boolean ownedCar = owned(a, car);
+        Ui.click(row, () -> {
+            if (max) {
+                a.speaker.say("Your " + PART_NAME[part] + " is the best it can be!");
+                return;
+            }
+            if (!ownedCar) {
+                a.speaker.say("Buy the " + CAR_NAME[car] + " first.");
+                Ui.shake(row);
+                return;
+            }
+            if (coins(a) < price) {
+                a.speaker.say("You need " + (price - coins(a)) + " more coins. Win races to get coins!");
+                Ui.shake(row);
+                return;
+            }
+            new AlertDialog.Builder(a).setTitle(PART_ICON[part] + " " + PART_NAME[part] + " level " + (tier + 1) + "?")
+                    .setMessage(PART_EFFECT[part] + ". It costs " + price + " coins. You have " + coins(a) + ".")
+                    .setPositiveButton("Fit it", (d, w) -> {
+                        a.prefs.edit().putInt("tc_coins", coins(a) - price).putInt("tc_part_" + car + "_" + part, tier + 1).apply();
+                        a.speaker.say(PART_NAME[part] + " level " + (tier + 1) + " fitted!");
+                        a.confetti();
+                        a.show(menu(a), false, COLOR, MainActivity.GAME);
+                    })
+                    .setNegativeButton("Not now", null).show();
+        });
+        return row;
+    }
+
+    private static String dots(int tier) {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < MAX_TIER; i++) sb.append(i < tier ? "●" : "○");
+        return sb.toString();
     }
 
     private static View bar(Context c, String icon, float f) {
@@ -258,6 +349,23 @@ final class RaceGame {
         pads.addView(pad(a, "🚀", 0xDDB3E5FC, down -> rv.boost = down));
         frame.addView(pads, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM));
 
+        // 3D chase camera (as in the PC game) or the flat map view, which is lighter for slow phones
+        final TextView view = Ui.text(a, "", 15, Ui.INK, true);
+        view.setBackground(Ui.round(0xDDFFFFFF, Ui.dp(a, 16)));
+        view.setPadding(Ui.dp(a, 12), Ui.dp(a, 6), Ui.dp(a, 12), Ui.dp(a, 6));
+        final Runnable label = () -> view.setText(rv.view3d ? "🗺️ Map view" : "🎥 3D view");
+        label.run();
+        Ui.click(view, () -> {
+            rv.view3d = !rv.view3d;
+            a.prefs.edit().putBoolean("tc_3d", rv.view3d).apply();
+            label.run();
+        });
+        FrameLayout.LayoutParams vlp = new FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT,
+                Gravity.TOP | Gravity.END);
+        vlp.topMargin = Ui.dp(a, 124);
+        vlp.rightMargin = Ui.dp(a, 10);
+        frame.addView(view, vlp);
+
         a.onLeave(rv::stop);
         page.post(() -> GameTime.watch(a, timer, rv::stop, TITLE, COLOR, () -> menu(a)));
         return page;
@@ -302,7 +410,7 @@ final class RaceGame {
         if (newBest) ed.putFloat("tc_best_" + t, time);
         if (opens) ed.putInt("tc_unlocked", t + 2);
         ed.apply();
-        a.stats.addScore(TITLE + ": " + TRACK_NAME[t], 5 - place, 4);
+        a.stats.addScore(TITLE + ": " + TRACK_NAME[t], 7 - place, 6);
         if (place <= 3) a.addStars(1);
 
         LinearLayout page = new LinearLayout(a);
@@ -316,7 +424,7 @@ final class RaceGame {
         box.setGravity(Gravity.CENTER);
         int p = Ui.dp(a, 24);
         box.setPadding(p, p, p, p);
-        String[] medal = {"", "🥇", "🥈", "🥉", "🏅"}, ord = {"", "1st", "2nd", "3rd", "4th"};
+        String[] medal = {"", "🥇", "🥈", "🥉", "🏅", "🏅", "🏅"}, ord = ORD;
         box.addView(Ui.text(a, medal[place], 96, Color.WHITE, false));
         box.addView(Ui.text(a, "You came " + ord[place] + "!", 32, Color.WHITE, true));
         box.addView(Ui.text(a, "Time " + time(time) + (newBest ? "   ⭐ new best!" : ""), 18, 0xFFBBDEFB, true));

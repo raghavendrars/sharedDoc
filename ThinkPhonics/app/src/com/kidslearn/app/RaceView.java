@@ -26,7 +26,7 @@ final class RaceView extends View {
         int model, col;
         String name;
         boolean player, finished, braking, boosting;
-        float maxV, acc, grip, brake, skill, lane;
+        float maxV, acc, grip, brake, skill, lane, tankCap = 2.5f;
         float x, y, vx, vy, h, steer, lat, finishT, tank, stuck, spin;
         int idx, lap = -1;
 
@@ -46,7 +46,7 @@ final class RaceView extends View {
     private float[] propX, propY, propS;
     private int[] propKind, propCol;
     // cars
-    final Car[] cars = new Car[4];
+    final Car[] cars = new Car[6];
     final Car me;
     volatile boolean left, right, brake, boost;
     private float countdown = 3.6f, clock, scale = 20f, camH, endWait = -1;
@@ -59,6 +59,9 @@ final class RaceView extends View {
     private final RectF rf = new RectF();
     private int[] vis = new int[0];
     private int miniSize;
+    /** true: the PC game's 3D chase camera; false: the flat map view (lighter for slow phones). */
+    volatile boolean view3d;
+    private final Engine engine = new Engine();
 
     RaceView(MainActivity a, int track, int playerCar, Done done) {
         super(a);
@@ -67,35 +70,43 @@ final class RaceView extends View {
         this.done = done;
         build(RaceGame.TRACK_PTS[track], RaceGame.TRACK_HW[track]);
         props(track * 7919 + 13);
-        // grid: two computer cars in front, the player and one more behind
+        // grid of six, as in the PC game: two computer cars in front, the player in the second row, three behind
         float kid = a.grade() <= 1 ? 0.86f : a.grade() <= 3 ? 0.91f : 0.96f;
         steerHelp = a.grade() <= 2;
-        int[] colors = {0xFFF5C828, 0xFF3CBE5A, 0xFFF08228};
-        String[] names = {"Rex", "Nova", "Blaze"};
-        int[] gridIdx = {n - 3, n - 3, n - 8, n - 8};
-        float[] gridLat = {2.6f, -2.6f, 2.6f, -2.6f};
+        view3d = a.prefs.getBoolean("tc_3d", true);
+        int[] colors = {0xFFF5C828, 0xFF3CBE5A, 0xFFF08228, 0xFF8E24AA, 0xFF00ACC1};
+        String[] names = {"Rex", "Nova", "Blaze", "Zip", "Luna"};
+        int[] gridIdx = {n - 3, n - 3, n - 8, n - 8, n - 13, n - 13};
+        float[] gridLat = {2.6f, -2.6f, 2.6f, -2.6f, 2.6f, -2.6f};
+        int[] playerParts = RaceGame.parts(a, playerCar);
         int ai = 0;
         Car player = null;
-        for (int k = 0; k < 4; k++) {
+        for (int k = 0; k < cars.length; k++) {
             Car c = new Car();
+            int[] pt;
             if (k == 2) {
                 c.player = true;
                 c.model = playerCar;
                 c.col = 0xFFE53935;
                 c.name = "You";
                 player = c;
+                pt = playerParts;
             } else {
-                c.model = Math.max(0, RaceGame.TRACK_AI_CAR[track] - (ai >= 2 ? 1 : 0));
+                c.model = Math.max(0, RaceGame.TRACK_AI_CAR[track] - ai / 2);
                 c.col = colors[ai];
                 c.name = names[ai];
-                c.skill = (RaceGame.TRACK_AI_SKILL[track] - 0.025f * ai) * kid;
+                c.skill = (RaceGame.TRACK_AI_SKILL[track] - 0.02f * ai) * kid;
+                pt = new int[RaceGame.PART_NAME.length];
+                java.util.Arrays.fill(pt, RaceGame.TRACK_AI_PARTS[track]);
                 ai++;
             }
-            c.maxV = RaceGame.CAR_MAXV[c.model] * SPEED_SCALE;
-            c.acc = RaceGame.CAR_ACC[c.model] * ACC_SCALE;
-            c.grip = RaceGame.CAR_GRIP[c.model];
-            c.brake = RaceGame.CAR_BRAKE[c.model];
-            c.tank = 2.5f;
+            // car numbers with its garage parts (same formulas as the PC game)
+            c.maxV = RaceGame.CAR_MAXV[c.model] * SPEED_SCALE * (1 + 0.04f * pt[0]) * (1 + 0.04f * pt[2]);
+            c.acc = RaceGame.CAR_ACC[c.model] * ACC_SCALE * (1 + 0.06f * pt[0]) * (1 + 0.08f * pt[1]);
+            c.grip = RaceGame.CAR_GRIP[c.model] * (1 + 0.07f * pt[3]);
+            c.brake = RaceGame.CAR_BRAKE[c.model] * (1 + 0.12f * pt[4]);
+            c.tankCap = 2.5f + pt[5];
+            c.tank = c.tankCap;
             c.lane = gridLat[k] * 0.6f;
             place(c, gridIdx[k], gridLat[k]);
             c.lap = -1;
@@ -107,6 +118,19 @@ final class RaceView extends View {
 
     void stop() {
         running = false;
+        engine.alive = false;
+    }
+
+    @Override
+    protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        if (a.speaker.on && running) engine.start();
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        engine.alive = false;
+        super.onDetachedFromWindow();
     }
 
     // ---- track ----
@@ -272,7 +296,7 @@ final class RaceView extends View {
 
         c.boosting = boostIn && c.tank > 0 && thr > 0;
         if (c.boosting) c.tank = Math.max(0, c.tank - dt);
-        else c.tank = Math.min(2.5f, c.tank + dt * 0.12f);
+        else c.tank = Math.min(c.tankCap, c.tank + dt * 0.12f);
         float maxV = c.maxV * (c.boosting ? 1.22f : 1f), acc = c.acc * (c.boosting ? 1.7f : 1f);
         c.braking = false;
         if (thr > 0) {
@@ -388,6 +412,8 @@ final class RaceView extends View {
             }
         }
         bump();
+        engine.rpm = Math.min(1.2f, me.speed() / me.maxV);
+        engine.boost = me.boosting;
         if (me.lap == LAPS - 1 && lastLapSaid != me.lap && !me.finished) {
             lastLapSaid = me.lap;
             a.speaker.say("Final lap!");
@@ -454,11 +480,17 @@ final class RaceView extends View {
         }
         int w = getWidth(), h = getHeight();
         int ground = RaceGame.TRACK_GROUND[track], road = RaceGame.TRACK_ROAD[track];
+        camH += wrap(me.h - camH) * Math.min(1, dt * 5);
+        if (view3d) {
+            draw3d(cv, w, h, dt);
+            hud(cv, w, h);
+            if (running) postInvalidateOnAnimation();
+            return;
+        }
         cv.drawColor(ground);
 
         float target = w / (34f + me.speed() * 0.7f);
         scale += (target - scale) * Math.min(1, dt * 2);
-        camH += wrap(me.h - camH) * Math.min(1, dt * 5);
         float lookX = me.x + (float) Math.sin(camH) * (h * 0.16f / scale), lookY = me.y + (float) Math.cos(camH) * (h * 0.16f / scale);
         float radius = (float) Math.hypot(w, h) / scale * 0.6f + 12;
 
@@ -647,6 +679,429 @@ final class RaceView extends View {
         }
     }
 
+    // ---- 3D chase view (camera as in the PC game: 8.5 m behind, 3.4 m up, looking 5 m ahead) ----
+
+    private static final float NEAR = 0.35f, FAR = 170f;
+    private float ex, ey, ez, rX, rZ, uX, uY, uZ, fX, fY, fZ, foc, halfW, halfH, fov = 60f;
+    private final float[] ix = new float[8], iy = new float[8], iz = new float[8];
+    private final float[] ox = new float[16], oy = new float[16], oz = new float[16];
+    private final float[] bx = new float[8], byy = new float[8], bz = new float[8];
+    private final Path poly = new Path();
+    private long[] order = new long[0];
+    private android.graphics.LinearGradient sky;
+    private int skyH = -1;
+
+    private void camera(int w, int h, float dt) {
+        float dx = (float) Math.sin(camH), dz = (float) Math.cos(camH);
+        ex = me.x - dx * 8.5f;
+        ez = me.y - dz * 8.5f;
+        ey = 3.4f;
+        float tx = me.x + dx * 5f, tz = me.y + dz * 5f, ty = 1.2f;
+        fX = tx - ex;
+        fY = ty - ey;
+        fZ = tz - ez;
+        float l = (float) Math.sqrt(fX * fX + fY * fY + fZ * fZ);
+        fX /= l;
+        fY /= l;
+        fZ /= l;
+        // right = forward × up, up = right × forward
+        float rl = (float) Math.hypot(fX, fZ);
+        rX = -fZ / rl;
+        rZ = fX / rl;
+        uX = -rZ * fY;
+        uY = rZ * fX - rX * fZ;
+        uZ = rX * fY;
+        float want = 58f + 12f * Math.min(1f, me.speed() / (90f * SPEED_SCALE)) + (me.boosting ? 6f : 0f);
+        fov += (want - fov) * Math.min(1, dt * 3);
+        halfW = w / 2f;
+        halfH = h / 2f;
+        foc = halfH / (float) Math.tan(Math.toRadians(fov / 2));
+    }
+
+    /** Puts world point (x on the ground, height y, z on the ground) into slot k of the polygon, in camera space. */
+    private void cam(int k, float x, float y, float z) {
+        float dx = x - ex, dy = y - ey, dz = z - ez;
+        ix[k] = dx * rX + dz * rZ;
+        iy[k] = dx * uX + dy * uY + dz * uZ;
+        iz[k] = dx * fX + dy * fY + dz * fZ;
+    }
+
+    private float depth(float x, float y, float z) {
+        return (x - ex) * fX + (y - ey) * fY + (z - ez) * fZ;
+    }
+
+    /** Clips the polygon in slots 0..count-1 to the near plane, projects it and fills it. */
+    private void fill(Canvas cv, int count, int color) {
+        int m = 0;
+        for (int k = 0; k < count; k++) {
+            int j = (k + 1) % count;
+            boolean inK = iz[k] >= NEAR, inJ = iz[j] >= NEAR;
+            if (inK) {
+                ox[m] = ix[k];
+                oy[m] = iy[k];
+                oz[m] = iz[k];
+                m++;
+            }
+            if (inK != inJ) {
+                float t = (NEAR - iz[k]) / (iz[j] - iz[k]);
+                ox[m] = ix[k] + (ix[j] - ix[k]) * t;
+                oy[m] = iy[k] + (iy[j] - iy[k]) * t;
+                oz[m] = NEAR;
+                m++;
+            }
+        }
+        if (m < 3) return;
+        poly.rewind();
+        for (int k = 0; k < m; k++) {
+            float sx = halfW + ox[k] / oz[k] * foc, sy = halfH - oy[k] / oz[k] * foc;
+            if (k == 0) poly.moveTo(sx, sy);
+            else poly.lineTo(sx, sy);
+        }
+        poly.close();
+        p.setColor(color);
+        cv.drawPath(poly, p);
+    }
+
+    /** A flat strip on the ground along segment i→i+1, between sideways offsets a and b (metres). */
+    private void strip(Canvas cv, int i, float a, float b, int color) {
+        int j = (i + 1) % n;
+        cam(0, px[i] + nx[i] * a, 0, py[i] + ny[i] * a);
+        cam(1, px[j] + nx[j] * a, 0, py[j] + ny[j] * a);
+        cam(2, px[j] + nx[j] * b, 0, py[j] + ny[j] * b);
+        cam(3, px[i] + nx[i] * b, 0, py[i] + ny[i] * b);
+        fill(cv, 4, color);
+    }
+
+    /** A tyre wall: an upright strip along segment i→i+1 at sideways offset off. */
+    private void wall(Canvas cv, int i, float off, int color) {
+        int j = (i + 1) % n;
+        float x1 = px[i] + nx[i] * off, z1 = py[i] + ny[i] * off, x2 = px[j] + nx[j] * off, z2 = py[j] + ny[j] * off;
+        cam(0, x1, 0, z1);
+        cam(1, x2, 0, z2);
+        cam(2, x2, 0.9f, z2);
+        cam(3, x1, 0.9f, z1);
+        fill(cv, 4, color);
+    }
+
+    /**
+     * A box turned to heading h at ground point (cx, cz): centre (lx sideways, ly up, lz forward) and size (sx, sy, sz) in
+     * the box's own frame. Only the faces turned towards the camera are drawn, shaded by a fixed sun.
+     */
+    private void box(Canvas cv, float cx, float cz, float h, float lx, float ly, float lz, float sx, float sy, float sz, int color) {
+        float ch = (float) Math.cos(h), sh = (float) Math.sin(h);
+        for (int k = 0; k < 8; k++) {
+            float ax = lx + ((k & 1) == 0 ? -sx : sx) / 2, ay = ly + ((k & 2) == 0 ? -sy : sy) / 2, az = lz + ((k & 4) == 0 ? -sz : sz) / 2;
+            bx[k] = cx + ax * ch + az * sh;
+            byy[k] = ay;
+            bz[k] = cz - ax * sh + az * ch;
+        }
+        // faces: corner lists and the outward normal in the box frame
+        face(cv, 1, 3, 7, 5, ch, -sh, 0, color, 0.78f);   // +x side
+        face(cv, 0, 4, 6, 2, -ch, sh, 0, color, 0.72f);   // -x side
+        face(cv, 4, 5, 7, 6, sh, ch, 0, color, 0.92f);    // +z front
+        face(cv, 0, 2, 3, 1, -sh, -ch, 0, color, 0.85f);  // -z back
+        face(cv, 2, 6, 7, 3, 0, 0, 1, color, 1.12f);      // top
+    }
+
+    private void face(Canvas cv, int a, int b, int c, int d, float nxw, float nzw, float ny, int color, float light) {
+        float mx = (bx[a] + bx[c]) / 2, my = (byy[a] + byy[c]) / 2, mz = (bz[a] + bz[c]) / 2;
+        float toCam = (ex - mx) * nxw + (ey - my) * ny + (ez - mz) * nzw;
+        if (toCam <= 0) return;
+        cam(0, bx[a], byy[a], bz[a]);
+        cam(1, bx[b], byy[b], bz[b]);
+        cam(2, bx[c], byy[c], bz[c]);
+        cam(3, bx[d], byy[d], bz[d]);
+        fill(cv, 4, shade(color, light));
+    }
+
+    private void draw3d(Canvas cv, int w, int h, float dt) {
+        camera(w, h, dt);
+        boolean neon = track == 3;
+        int ground = RaceGame.TRACK_GROUND[track], road = RaceGame.TRACK_ROAD[track];
+        // sky down to the horizon, then the ground
+        float horizon = halfH - (uY == 0 ? 0 : 0);
+        {
+            float hzx = (float) Math.sin(camH) * 1000f, hzz = (float) Math.cos(camH) * 1000f;
+            cam(0, ex + hzx, ey, ez + hzz);
+            horizon = halfH - iy[0] / iz[0] * foc;
+        }
+        if (sky == null || skyH != (int) horizon) {
+            skyH = (int) horizon;
+            sky = new android.graphics.LinearGradient(0, 0, 0, Math.max(1, horizon), RaceGame.TRACK_SKY[track],
+                    RaceGame.TRACK_SKY_LOW[track], android.graphics.Shader.TileMode.CLAMP);
+        }
+        p.setStyle(Paint.Style.FILL);
+        p.setShader(sky);
+        cv.drawRect(0, 0, w, horizon + 1, p);
+        p.setShader(null);
+        p.setColor(ground);
+        cv.drawRect(0, horizon, w, h, p);
+
+        // track segments near the camera and not behind it, far ones first
+        if (order.length < n + propX.length + cars.length + 8) order = new long[n + propX.length + cars.length + 8];
+        int cnt = 0;
+        for (int i = 0; i < n; i++) {
+            int j = (i + 1) % n;
+            float mx = (px[i] + px[j]) / 2, mz = (py[i] + py[j]) / 2;
+            float d = depth(mx, 0, mz);
+            if (d < -wallDist - 4 || d > FAR) continue;
+            if (Math.abs((mx - ex) * rX + (mz - ez) * rZ) > d * 1.6f + wallDist + 8) continue; // off to the side, out of view
+            order[cnt++] = key(d, i);
+        }
+        java.util.Arrays.sort(order, 0, cnt);
+        int runOff = shade(ground, neon ? 1.25f : 0.9f);
+        for (int k = cnt - 1; k >= 0; k--) strip(cv, idx(order[k]), -wallDist, wallDist, runOff);
+        for (int k = cnt - 1; k >= 0; k--) {
+            int i = idx(order[k]);
+            int kc = neon ? (i % 2 == 0 ? 0xFFFFEA00 : 0xFF263238) : (i % 2 == 0 ? 0xFFE53935 : 0xFFFAFAFA);
+            strip(cv, i, hw, hw + 1.2f, kc);
+            strip(cv, i, -hw - 1.2f, -hw, kc);
+        }
+        for (int k = cnt - 1; k >= 0; k--) strip(cv, idx(order[k]), -hw, hw, road);
+        for (int k = cnt - 1; k >= 0; k--) {
+            int i = idx(order[k]);
+            if (i % 3 == 0) strip(cv, i, -0.18f, 0.18f, 0xCCFFFFFF);
+        }
+        startGrid3d(cv);
+
+        // upright things: tyre walls (type 0), scenery (1) and cars (2), far ones first
+        int segs = cnt, m = 0;
+        long[] up = new long[segs + propX.length + cars.length];
+        for (int k = 0; k < segs; k++) up[m++] = order[k];
+        for (int i = 0; i < propX.length; i++) {
+            float d = depth(propX[i], 0, propY[i]);
+            if (d > NEAR && d < FAR) up[m++] = key(d, (1 << 24) | i);
+        }
+        for (int i = 0; i < cars.length; i++) {
+            float d = depth(cars[i].x, 0, cars[i].y);
+            if (d > -3 && d < FAR) up[m++] = key(Math.max(0.01f, d), (2 << 24) | i);
+        }
+        java.util.Arrays.sort(up, 0, m);
+        for (int k = m - 1; k >= 0; k--) {
+            int code = idx(up[k]), type = code >>> 24, i = code & 0xFFFFFF;
+            if (type == 0) {
+                int wc = neon ? (i % 2 == 0 ? 0xFF00E5FF : 0xFFFF4081) : (i % 2 == 0 ? 0xFFECEFF1 : 0xFFD32F2F);
+                wall(cv, i, wallDist, wc);
+                wall(cv, i, -wallDist, wc);
+            } else if (type == 1) prop3d(cv, i);
+            else car3d(cv, cars[i]);
+        }
+    }
+
+    private static long key(float depth, int code) {
+        return ((long) Float.floatToIntBits(Math.max(0f, depth + 20f)) << 32) | (code & 0xFFFFFFFFL);
+    }
+
+    private static int idx(long key) {
+        return (int) key;
+    }
+
+    private void startGrid3d(Canvas cv) {
+        float d = depth(px[0], 0, py[0]);
+        if (d < -2 || d > FAR) return;
+        float tx = -ny[0], tz = nx[0]; // along the track
+        int cells = (int) (hw * 2 / 1.6f);
+        float cw = hw * 2 / cells;
+        for (int r = 0; r < 2; r++)
+            for (int c = 0; c < cells; c++) {
+                float a0 = -hw + c * cw, a1 = a0 + cw, f0 = r * cw, f1 = f0 + cw;
+                cam(0, px[0] + nx[0] * a0 + tx * f0, 0.01f, py[0] + ny[0] * a0 + tz * f0);
+                cam(1, px[0] + nx[0] * a1 + tx * f0, 0.01f, py[0] + ny[0] * a1 + tz * f0);
+                cam(2, px[0] + nx[0] * a1 + tx * f1, 0.01f, py[0] + ny[0] * a1 + tz * f1);
+                cam(3, px[0] + nx[0] * a0 + tx * f1, 0.01f, py[0] + ny[0] * a0 + tz * f1);
+                fill(cv, 4, (r + c) % 2 == 0 ? Color.WHITE : 0xFF212121);
+            }
+    }
+
+    /** Scenery as simple solids: trees, cacti and rocks, snowy pines, city blocks, autumn trees. */
+    private void prop3d(Canvas cv, int i) {
+        float x = propX[i], z = propY[i], s = propS[i];
+        int k = propKind[i];
+        switch (track) {
+            case 1:
+                if (k < 2) {
+                    box(cv, x, z, k, 0, s * 0.9f, 0, s * 0.45f, s * 1.8f, s * 0.45f, 0xFF558B2F);
+                    box(cv, x, z, k, s * 0.35f, s * 1.0f, 0, s * 0.3f, s * 0.8f, s * 0.3f, 0xFF7CB342);
+                } else box(cv, x, z, k, 0, s * 0.3f, 0, s * 1.3f, s * 0.6f, s * 1.1f, 0xFFA1887F);
+                break;
+            case 2:
+                box(cv, x, z, 0, 0, s * 0.4f, 0, s * 0.3f, s * 0.8f, s * 0.3f, 0xFF6D4C41);
+                cone(cv, x, z, s * 0.8f, s * 2.6f, s * 0.95f, k == 3 ? 0xFF90A4AE : 0xFF2E7D32, Color.WHITE);
+                break;
+            case 3: {
+                float hgt = s * (2f + (k % 3));
+                box(cv, x, z, 0, 0, hgt / 2, 0, s * 2, hgt, s * 2, 0xFF1A1C2C);
+                // neon roof line
+                cam(0, x - s, hgt, z - s);
+                cam(1, x + s, hgt, z - s);
+                cam(2, x + s, hgt, z + s);
+                cam(3, x - s, hgt, z + s);
+                p.setStyle(Paint.Style.STROKE);
+                p.setStrokeWidth(Math.max(1.5f, foc / Math.max(1, depth(x, hgt, z)) * 0.15f));
+                fill(cv, 4, propCol[i]);
+                p.setStyle(Paint.Style.FILL);
+                break;
+            }
+            case 4:
+                box(cv, x, z, 0, 0, s * 0.5f, 0, s * 0.3f, s * 1.0f, s * 0.3f, 0xFF5D4037);
+                ball(cv, x, s * 1.5f, z, s * 0.95f, k % 2 == 0 ? 0xFFEF6C00 : 0xFF827717);
+                break;
+            default:
+                box(cv, x, z, 0, 0, s * 0.5f, 0, s * 0.3f, s * 1.0f, s * 0.3f, 0xFF6D4C41);
+                ball(cv, x, s * 1.5f, z, s * 0.95f, k == 3 ? 0xFF66BB6A : 0xFF2E7D32);
+                if (k == 3) ball(cv, x, s * 1.7f, z, s * 0.35f, 0xFFF06292);
+        }
+    }
+
+    /** A round tree top seen from the side: a shaded circle. */
+    private void ball(Canvas cv, float x, float y, float z, float r, int color) {
+        cam(0, x, y, z);
+        if (iz[0] < NEAR + r) return;
+        float sx = halfW + ix[0] / iz[0] * foc, sy = halfH - iy[0] / iz[0] * foc, sr = r / iz[0] * foc;
+        p.setColor(color);
+        cv.drawCircle(sx, sy, sr, p);
+        p.setColor(shade(color, 1.25f));
+        cv.drawCircle(sx - sr * 0.3f, sy - sr * 0.3f, sr * 0.45f, p);
+    }
+
+    /** A pine: a triangle facing the camera, with a snowy tip. */
+    private void cone(Canvas cv, float x, float z, float y0, float hgt, float r, int color, int tip) {
+        cam(0, x, y0, z);
+        cam(1, x, y0 + hgt, z);
+        if (iz[0] < NEAR + r) return;
+        float bxs = halfW + ix[0] / iz[0] * foc, bys = halfH - iy[0] / iz[0] * foc;
+        float txs = halfW + ix[1] / iz[1] * foc, tys = halfH - iy[1] / iz[1] * foc, sr = r / iz[0] * foc;
+        poly.rewind();
+        poly.moveTo(bxs - sr, bys);
+        poly.lineTo(bxs + sr, bys);
+        poly.lineTo(txs, tys);
+        poly.close();
+        p.setColor(color);
+        cv.drawPath(poly, p);
+        poly.rewind();
+        poly.moveTo(txs + (bxs - sr - txs) * 0.3f, tys + (bys - tys) * 0.3f);
+        poly.lineTo(txs + (bxs + sr - txs) * 0.3f, tys + (bys - tys) * 0.3f);
+        poly.lineTo(txs, tys);
+        poly.close();
+        p.setColor(tip);
+        cv.drawPath(poly, p);
+    }
+
+    /** A car built from boxes, like the PC game's model, with its shadow, brake lights and nitro flames. */
+    private void car3d(Canvas cv, Car c) {
+        int mdl = c.model;
+        float L = RaceGame.CAR_LEN[mdl], W = RaceGame.CAR_WID[mdl], bodyH = RaceGame.CAR_BODYH[mdl], cabH = RaceGame.CAR_CABH[mdl];
+        float cabL = RaceGame.CAR_CABLEN[mdl], cabOff = RaceGame.CAR_CABOFF[mdl], wr = RaceGame.CAR_WHEELR[mdl], by = wr * 0.75f;
+        float x = c.x, z = c.y, h = c.h;
+        boolean far = depth(x, 0, z) > 60;
+        // shadow on the ground
+        float fx = (float) Math.sin(h) * (L / 2 + 0.2f), fz = (float) Math.cos(h) * (L / 2 + 0.2f);
+        float lx = (float) Math.cos(h) * (W / 2 + 0.2f), lz = (float) -Math.sin(h) * (W / 2 + 0.2f);
+        cam(0, x + fx + lx, 0.02f, z + fz + lz);
+        cam(1, x + fx - lx, 0.02f, z + fz - lz);
+        cam(2, x - fx - lx, 0.02f, z - fz - lz);
+        cam(3, x - fx + lx, 0.02f, z - fz + lz);
+        fill(cv, 4, 0x5A000000);
+        int col = c.col, trim = 0xFF18181C;
+        if (!far) for (int sx = -1; sx <= 1; sx += 2)
+            for (int sz = -1; sz <= 1; sz += 2)
+                box(cv, x, z, h, sx * (W / 2 - 0.05f), wr, sz * L * 0.31f, 0.26f, wr * 2, wr * 2, 0xFF161618);
+        if (c.boosting) {
+            float fl = 0.6f + 0.4f * (float) Math.abs(Math.sin(c.spin * 3));
+            box(cv, x, z, h, -0.35f, by + 0.3f, -L / 2 - fl / 2, 0.22f, 0.22f, fl, 0xFF50BEFF);
+            box(cv, x, z, h, 0.35f, by + 0.3f, -L / 2 - fl / 2, 0.22f, 0.22f, fl, 0xFF50BEFF);
+        }
+        box(cv, x, z, h, 0, by + 0.09f, 0, W * 0.98f, 0.18f, L * 0.98f, trim);
+        box(cv, x, z, h, 0, by + bodyH / 2 + 0.1f, 0, W, bodyH - 0.1f, L * 0.8f, col);
+        box(cv, x, z, h, 0, by + bodyH * 0.40f + 0.1f, L * 0.42f, W * 0.94f, bodyH * 0.72f, L * 0.16f, shade(col, 0.9f));
+        box(cv, x, z, h, 0, by + bodyH * 0.45f + 0.1f, -L * 0.43f, W * 0.96f, bodyH * 0.8f, L * 0.14f, shade(col, 0.82f));
+        if (!far) {
+            int tail = c.braking ? 0xFFFF2828 : 0xFF781010;
+            for (int s = -1; s <= 1; s += 2) {
+                box(cv, x, z, h, s * W * 0.33f, by + bodyH * 0.55f, L * 0.5f, 0.34f, 0.14f, 0.06f, 0xFFFFF5BE);
+                box(cv, x, z, h, s * W * 0.33f, by + bodyH * 0.62f, -L * 0.5f, 0.38f, 0.13f, 0.06f, tail);
+            }
+        }
+        float cy = by + bodyH + cabH / 2;
+        box(cv, x, z, h, 0, cy, cabOff, W * 0.84f, cabH, cabL, 0xFF1E283A);
+        box(cv, x, z, h, 0, cy + cabH / 2 + 0.03f, cabOff, W * 0.8f, 0.07f, cabL * 0.78f, col);
+        if (RaceGame.CAR_SPOILER[mdl] && !far) {
+            float sy = by + bodyH + 0.42f;
+            box(cv, x, z, h, W * 0.36f, sy - 0.2f, -L * 0.45f, 0.07f, 0.4f, 0.2f, trim);
+            box(cv, x, z, h, -W * 0.36f, sy - 0.2f, -L * 0.45f, 0.07f, 0.4f, 0.2f, trim);
+            box(cv, x, z, h, 0, sy, -L * 0.45f, W * 1.02f, 0.06f, 0.42f, trim);
+        }
+    }
+
+    // ---- engine sound: made in code, pitch follows the player's speed, a rush of air on nitro ----
+
+    static final class Engine implements Runnable {
+        volatile float rpm;
+        volatile boolean boost, alive = true;
+        private boolean started;
+
+        void start() {
+            if (started) return;
+            started = true;
+            Thread t = new Thread(this, "engine");
+            t.setDaemon(true);
+            t.start();
+        }
+
+        @Override
+        public void run() {
+            final int rate = 22050;
+            android.media.AudioTrack at;
+            try {
+                int min = android.media.AudioTrack.getMinBufferSize(rate, android.media.AudioFormat.CHANNEL_OUT_MONO,
+                        android.media.AudioFormat.ENCODING_PCM_16BIT);
+                at = new android.media.AudioTrack.Builder()
+                        .setAudioAttributes(new android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_GAME)
+                                .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
+                        .setAudioFormat(new android.media.AudioFormat.Builder().setSampleRate(rate)
+                                .setEncoding(android.media.AudioFormat.ENCODING_PCM_16BIT)
+                                .setChannelMask(android.media.AudioFormat.CHANNEL_OUT_MONO).build())
+                        .setBufferSizeInBytes(Math.max(min, 4096)).setTransferMode(android.media.AudioTrack.MODE_STREAM).build();
+                at.play();
+            } catch (RuntimeException e) {
+                return;
+            }
+            short[] buf = new short[512];
+            double ph = 0, sub = 0, tau = 2 * Math.PI;
+            float f = 40, vol = 0, noise = 0;
+            Random r = new Random();
+            try {
+                while (alive) {
+                    float wantF = 38f + 105f * rpm + (boost ? 16f : 0f), wantV = 0.10f + 0.12f * Math.min(1f, rpm);
+                    boolean b = boost;
+                    for (int i = 0; i < buf.length; i++) {
+                        f += (wantF - f) * 0.0015f;
+                        vol += (wantV - vol) * 0.002f;
+                        ph += tau * f / rate;
+                        if (ph > tau) ph -= tau;
+                        sub += tau * f * 0.5 / rate;
+                        if (sub > tau) sub -= tau;
+                        double v = Math.sin(ph) + 0.55 * Math.sin(2 * ph + 0.3) + 0.3 * Math.sin(3 * ph) + 0.4 * Math.sin(sub);
+                        v = Math.tanh(v * 0.8);
+                        if (b) {
+                            noise = noise * 0.86f + (r.nextFloat() * 2 - 1) * 0.14f;
+                            v += noise * 1.6;
+                        }
+                        buf[i] = (short) Math.max(-32767, Math.min(32767, v * vol * 32767 * 0.55));
+                    }
+                    at.write(buf, 0, buf.length);
+                }
+            } catch (RuntimeException ignored) {
+            } finally {
+                try {
+                    at.stop();
+                } catch (RuntimeException ignored) {
+                }
+                at.release();
+            }
+        }
+    }
+
     private void hud(Canvas cv, int w, int h) {
         float d = getResources().getDisplayMetrics().density;
         tp.setColor(Color.WHITE);
@@ -656,9 +1111,8 @@ final class RaceView extends View {
         tp.setTextSize(22 * d);
         float x = 14 * d, y = 34 * d;
         cv.drawText("Lap " + Math.max(1, Math.min(LAPS, me.lap + 1)) + "/" + LAPS, x, y, tp);
-        String[] ord = {"", "1st", "2nd", "3rd", "4th"};
         tp.setTextSize(30 * d);
-        cv.drawText(ord[place()] + " of 4", x, y + 36 * d, tp);
+        cv.drawText(RaceGame.ORD[place()] + " of " + cars.length, x, y + 36 * d, tp);
         tp.setTextSize(17 * d);
         cv.drawText(RaceGame.time(me.finished ? me.finishT : clock) + "   " + Math.round(me.speed() * 3.6f / SPEED_SCALE) + " km/h", x, y + 64 * d, tp);
         // boost tank
@@ -668,10 +1122,10 @@ final class RaceView extends View {
         rf.set(bx, by, bx + bw, by + bh);
         cv.drawRoundRect(rf, bh / 2, bh / 2, p);
         p.setColor(me.boosting ? 0xFFFFFFFF : 0xFF50BEFF);
-        rf.set(bx, by, bx + bw * me.tank / 2.5f, by + bh);
+        rf.set(bx, by, bx + bw * me.tank / me.tankCap, by + bh);
         cv.drawRoundRect(rf, bh / 2, bh / 2, p);
         tp.setTextSize(12 * d);
-        cv.drawText("🚀 boost", bx + bw + 6 * d, by + bh, tp);
+        cv.drawText(me.tankCap > 2.5f ? "🚀 nitro" : "🚀 boost", bx + bw + 6 * d, by + bh, tp);
         // minimap
         cv.save();
         cv.translate(w - miniSize - 10 * d, 10 * d);
