@@ -86,6 +86,17 @@ final class MusicStudio {
             pool.play(drums[d], 1f, 1f, 1, 0, 1f);
         }
 
+        /** Quieter playing, for background music under the voice (vol 0..1). */
+        void note(int inst, int i, float vol) {
+            ensure();
+            pool.play(notes[inst][i], vol, vol, 1, 0, 1f);
+        }
+
+        void drum(int d, float vol) {
+            ensure();
+            pool.play(drums[d], vol, vol, 1, 0, 1f);
+        }
+
         void release() {
             if (pool != null) {
                 pool.release();

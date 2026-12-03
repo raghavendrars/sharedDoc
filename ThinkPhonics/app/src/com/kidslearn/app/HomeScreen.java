@@ -297,6 +297,15 @@ final class HomeScreen {
                 new Tile("🔎", "Word search", WordSearch.COLOR, WordSearch.open(a)),
                 new Tile("🧠", "Think & reason", ThinkGames.COLOR, ThinkGames.open(a))});
 
+        section(a, list, "🧘 Yoga", new Tile[]{
+                new Tile("📚", "Yoga stories", Yoga.COLOR, Yoga.stories(a)),
+                new Tile("🎵", "Sing & move", 0xFF7CB342, Yoga.sing(a)),
+                new Tile("🐾", "Animal yoga", 0xFF689F38, Yoga.animals(a)),
+                new Tile("💪", "Yoga power", 0xFF33691E, Yoga.power(a)),
+                new Tile("🧘", "Pose library", 0xFF827717, Yoga.library(a)),
+                new Tile("🎲", "Yoga games", 0xFF9E9D24, Yoga.games(a)),
+                new Tile("🏅", "Yoga badges", 0xFFAFB42B, Yoga.badges(a))});
+
         section(a, list, "🏠 Play & make", new Tile[]{
                 new Tile("🎮", "Games corner", WebGames.GAMES_COLOR, WebGames.games(a)),
                 new Tile("🎹", "Music studio", MusicStudio.COLOR, MusicStudio.open(a)),

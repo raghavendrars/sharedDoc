@@ -12,6 +12,7 @@ ThinkPhonics is the one app for this project. The games from the former **Kids L
 - **Maths:** times tables, sums, Tell the time (read and set an analogue clock), Money in rupees (count coins and notes, pay at a shop), and Maths games (frog hops on a number line, fruit arrays for times, sharing sweets for dividing, make 10).
 - **Discover:** Fact explorer (animals, space, body, plants, India, Earth & weather, with quizzes), Word search, and Think & reason (Connections, Guess my rule, Twenty questions, Detective, Hidden ships, Mini Sudoku, Peg solitaire, Fact or opinion, What if?, Twist tic-tac-toe, 2048, Flags, Mix & make).
 - **Play & make:** Games corner (Math Hero, Block Fit, Shape Puzzles, Little Chef, Feed the Monster, Memory Match, Pretend Town, Explore Science, Riddles & Jokes, Move Break), Music studio (piano with Sa Re Ga Ma, beat maker, learn a song), Code the robot (arrow blocks and repeats), Glow doodle (neon drawing with mirror and replay), Blockhaven Mini, Turbo Circuit Mini (the phone version of the TurboCircuit PC game: same 6 cars and 5 tracks, 3D chase camera or map view, 6-car races, a garage with engine, turbo, gearbox, tyres, brakes and nitro upgrades, and engine sounds), and more.
+- **Yoga:** Yoga stories (6 adventures told pose by pose), Sing & move (6 movement songs including a kids' Surya Namaskar, plus 5/10/15-minute playlists), Animal yoga (Easy/Medium/Hard), Yoga power workouts, a Pose library of 40 poses rated ★1–5 with Sanskrit names that unlocks as children try more, partner poses, Yoga games (dice, pose freeze, Simon says, balance timer, breathing buddy, guess the pose) and badges. Background music: calm flute, bells or a drum beat.
 - **Kannada & Hindi:** letters, gunitakshara / barakhadi, 14 vocabulary themes, everyday sentences and games. If the phone has no Kannada or Hindi voice, the app offers to install one.
 - **Parents (PIN):** class, daily time limit, game rules, voices, scores and backup.
 
@@ -26,7 +27,7 @@ The build script uses the JDK and Android SDK in `D:\games\android-tools` and do
 ```powershell
 .\build.ps1                          # app is called "ThinkPhonics" on the phone
 .\build.ps1 -AppName "Chintu Learns"  # any name you like under the icon
-.\build.ps1 -Version 1.5 -Code 6      # next release: raise both so phones see it as newer
+.\build.ps1 -Version 1.6 -Code 7      # next release: raise both so phones see it as newer
 ```
 
 The signed APK is written to `dist\ThinkPhonics.apk`. On the first build a signing key is created in `keystore\`. Keep that folder safe and out of git, because later builds must use the same key to install as updates.
