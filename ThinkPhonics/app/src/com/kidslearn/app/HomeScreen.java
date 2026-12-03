@@ -228,6 +228,13 @@ final class HomeScreen {
         int pad = Ui.dp(a, 8);
         list.setPadding(pad, 0, pad, pad);
 
+        section(a, list, "📅 Daily practice", new Tile[]{
+                new Tile("⭐", "Today's practice", DailyPractice.COLOR, DailyPractice.practice(a)),
+                new Tile("📆", "Today is…", 0xFF00897B, DailyPractice.today(a)),
+                new Tile("🗓️", "Days of the week", 0xFF0097A7, DailyPractice.days(a)),
+                new Tile("📅", "Months", 0xFF00838F, DailyPractice.months(a)),
+                new Tile("🔢", "Numbers 1 to 20", 0xFF006064, DailyPractice.numbers(a))});
+
         section(a, list, "📖 Learn to read", new Tile[]{
                 new Tile("🪜", "Phonics steps", PhonicsCourse.COLOR, PhonicsCourse.open(a)),
                 new Tile("🎈", "CVC games", CvcGames.COLOR, CvcGames.open(a)),
@@ -274,7 +281,8 @@ final class HomeScreen {
                 new Tile("✖️", "Times tables", TablesScreen.COLOR, TablesScreen.open(a)),
                 new Tile("🔟", "Numbers", 0xFF1E88E5, cards(a, Data.NUMBERS, "Numbers", 0xFF1E88E5)),
                 new Tile("🕒", "Tell the time", TimeMoney.CLOCK_COLOR, TimeMoney.clock(a)),
-                new Tile("💰", "Money ₹", TimeMoney.MONEY_COLOR, TimeMoney.money(a))});
+                new Tile("💰", "Money ₹", TimeMoney.MONEY_COLOR, TimeMoney.money(a)),
+                new Tile("🧮", "Maths games", MathsGames.COLOR, MathsGames.open(a))});
 
         section(a, list, "❓ Quiz Time", new Tile[]{
                 new Tile("❓", "Quiz Time", QuizScreen.QUIZ_COLOR, quizTime(a)),
@@ -286,7 +294,8 @@ final class HomeScreen {
 
         section(a, list, "🌍 Discover", new Tile[]{
                 new Tile("🌍", "Fact explorer", Facts.COLOR, Facts.open(a)),
-                new Tile("🔎", "Word search", WordSearch.COLOR, WordSearch.open(a))});
+                new Tile("🔎", "Word search", WordSearch.COLOR, WordSearch.open(a)),
+                new Tile("🧠", "Think & reason", ThinkGames.COLOR, ThinkGames.open(a))});
 
         section(a, list, "🏠 Play & make", new Tile[]{
                 new Tile("🎮", "Games corner", WebGames.GAMES_COLOR, WebGames.games(a)),

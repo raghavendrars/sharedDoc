@@ -174,6 +174,8 @@ final class WordPlay {
         private final String title;
         private final int color, rounds;
         private final Maker maker;
+        /** Run once when the last question is answered, before the result screen (e.g. to mark a daily practice done). */
+        Runnable onFinish;
         private int n, won;
         private boolean first, locked;
         private Q q;
@@ -226,6 +228,7 @@ final class WordPlay {
 
         private void next() {
             if (n >= rounds) {
+                if (onFinish != null) onFinish.run();
                 QuizScreen.result(a, title, won, rounds, color, () -> a.show(new Choice(a, title, color, rounds, maker).make(), false, color, MainActivity.QUIZ));
                 return;
             }
@@ -234,6 +237,10 @@ final class WordPlay {
             locked = false;
             prog.setText(title + "  ·  " + (n + 1) + " of " + rounds);
             visual.setText(q.visual == null ? "" : q.visual);
+            // a single picture is big; rows of pictures (arrays, ten-frames, piles) shrink to fit the width
+            int longest = 1;
+            if (q.visual != null) for (String line : q.visual.split("\n")) longest = Math.max(longest, emojiCount(line));
+            visual.setTextSize(longest <= 2 ? 64 : Math.max(20, Math.min(44, 220 / longest)));
             visual.setVisibility(q.visual == null ? View.GONE : View.VISIBLE);
             prompt.setText(q.prompt);
             opts.removeAllViews();
@@ -689,6 +696,18 @@ final class WordPlay {
                 a.later(2600, this::next);
             }
         }
+    }
+
+    /** Rough count of the pictures or letters in a line (emoji with joiners count once). */
+    static int emojiCount(String s) {
+        int n = 0;
+        for (int i = 0; i < s.length(); ) {
+            int cp = s.codePointAt(i);
+            i += Character.charCount(cp);
+            if (cp == 0x200D || cp == 0xFE0F || (cp >= 0x1F3FB && cp <= 0x1F3FF)) continue;
+            n++;
+        }
+        return n;
     }
 
     static LinearLayout page(MainActivity a, String title, int color) {

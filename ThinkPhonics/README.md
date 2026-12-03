@@ -6,10 +6,11 @@ ThinkPhonics is the one app for this project. The games from the former **Kids L
 
 ## What's inside
 
+- **Daily practice:** today's date and day in English, Kannada and Hindi; days of the week, months (calendar and Indian months) and numbers 1 to 20 in all three languages with sound; quizzes; and an 8-question practice that changes every day and keeps a streak.
 - **Learn to read:** Phonics steps (13 steps, from s a t p i n to wh ph ew oe au ey), CVC games (sound mixer, sound it out, balloon pop, middle vowel, word builder, word family wheel, short-vowel stories), Word play (sound pop, sound bingo, big & small letters, ABC order, sorting games, capital letters & full stops, word endings), phonics videos, Speak & Lips, Write & Say, sentences, read-along and sight words.
 - **Words:** 2-letter words, word bank, tenses, match the following, and Spelling & typing (Spelling Bee, Typing Fun).
-- **Maths:** times tables, sums, Tell the time (read and set an analogue clock), Money in rupees (count coins and notes, pay at a shop).
-- **Discover:** Fact explorer (animals, space, body, plants, India, Earth & weather, with quizzes) and Word search.
+- **Maths:** times tables, sums, Tell the time (read and set an analogue clock), Money in rupees (count coins and notes, pay at a shop), and Maths games (frog hops on a number line, fruit arrays for times, sharing sweets for dividing, make 10).
+- **Discover:** Fact explorer (animals, space, body, plants, India, Earth & weather, with quizzes), Word search, and Think & reason (Connections, Guess my rule, Twenty questions, Detective, Hidden ships, Mini Sudoku, Peg solitaire, Fact or opinion, What if?, Twist tic-tac-toe, 2048, Flags, Mix & make).
 - **Play & make:** Games corner (Math Hero, Block Fit, Shape Puzzles, Little Chef, Feed the Monster, Memory Match, Pretend Town, Explore Science, Riddles & Jokes, Move Break), Music studio (piano with Sa Re Ga Ma, beat maker, learn a song), Code the robot (arrow blocks and repeats), Glow doodle (neon drawing with mirror and replay), Blockhaven Mini, Turbo Circuit Mini (the phone version of the TurboCircuit PC game: same 6 cars and 5 tracks, 3D chase camera or map view, 6-car races, a garage with engine, turbo, gearbox, tyres, brakes and nitro upgrades, and engine sounds), and more.
 - **Kannada & Hindi:** letters, gunitakshara / barakhadi, 14 vocabulary themes, everyday sentences and games. If the phone has no Kannada or Hindi voice, the app offers to install one.
 - **Parents (PIN):** class, daily time limit, game rules, voices, scores and backup.
@@ -25,7 +26,7 @@ The build script uses the JDK and Android SDK in `D:\games\android-tools` and do
 ```powershell
 .\build.ps1                          # app is called "ThinkPhonics" on the phone
 .\build.ps1 -AppName "Chintu Learns"  # any name you like under the icon
-.\build.ps1 -Version 1.4 -Code 5      # next release: raise both so phones see it as newer
+.\build.ps1 -Version 1.5 -Code 6      # next release: raise both so phones see it as newer
 ```
 
 The signed APK is written to `dist\ThinkPhonics.apk`. On the first build a signing key is created in `keystore\`. Keep that folder safe and out of git, because later builds must use the same key to install as updates.
