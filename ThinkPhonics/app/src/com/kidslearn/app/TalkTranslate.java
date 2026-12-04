@@ -204,7 +204,7 @@ final class TalkTranslate {
         body.addView(history);
 
         TextView note = small("Needs internet. Speech is turned into text by Google's speech service on this phone (it uses the phone's Google account). "
-                + (Translator.key(a).isEmpty() ? "Translation uses the free Google Translate service." : "Translation uses your Google Cloud key.")
+                + (Translator.key(a).isEmpty() ? "Translation uses the free Google Translate service, with MyMemory as a backup; common phrases in English, Kannada and Hindi work offline." : "Translation uses your Google Cloud key.")
                 + " Tap a line above to hear it; press and hold to copy it.", 0xCCFFFFFF);
         note.setPadding(0, Ui.dp(a, 16), 0, 0);
         body.addView(note);
@@ -482,7 +482,7 @@ final class TalkTranslate {
                 openApp.setVisibility(out == null ? android.view.View.VISIBLE : android.view.View.GONE);
             }
             if (done && out != null) addHistory(text, out, t);
-        });
+        }, done);
     }
 
     private void addHistory(String src, final String out, final int lang) {
