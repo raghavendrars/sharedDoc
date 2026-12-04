@@ -51,6 +51,7 @@ final class Ui {
 
     /** A chunky button face with a darker lip underneath. */
     static Drawable tile(Context c, int color, float radiusDp) {
+        if (Glass.on) return Glass.tile(c, color, radiusDp);
         float r = dp(c, radiusDp);
         LayerDrawable ld = new LayerDrawable(new Drawable[]{round(darker(color), r), round(color, r)});
         ld.setLayerInset(1, 0, 0, 0, dp(c, 6));

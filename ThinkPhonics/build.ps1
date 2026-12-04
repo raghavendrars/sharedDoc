@@ -1,8 +1,8 @@
 # Builds dist\ThinkPhonics.apk.
 #   .\build.ps1                          -> app is called "ThinkPhonics" on the phone
 #   .\build.ps1 -AppName "Chintu Learns"  -> any name you like under the icon
-#   .\build.ps1 -Version 1.7 -Code 8       -> next release: raise both so phones see it as newer
-param([string]$AppName = "ThinkPhonics", [string]$Version = "1.6", [int]$Code = 7)
+#   .\build.ps1 -Version 1.8 -Code 9       -> next release: raise both so phones see it as newer
+param([string]$AppName = "ThinkPhonics", [string]$Version = "1.7", [int]$Code = 8)
 
 $ErrorActionPreference = "Stop"
 $root  = $PSScriptRoot

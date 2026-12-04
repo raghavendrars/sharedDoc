@@ -51,6 +51,7 @@ public class MainActivity extends Activity {
         list = new ListPage(this, pages[1]);
         report = new ReportPage(this, pages[2]);
         more = new MorePage(this, pages[3]);
+        Prefs.forgetOldPassword(this);
         refreshHeader();
         showTab(0);
     }
@@ -84,40 +85,26 @@ public class MainActivity extends Activity {
         try { new BackupManager(this).dataChanged(); } catch (Exception ignored) { }
     }
 
-    // ------------------------------------------------------------------ app lock
+    // ------------------------------------------------------------------ protection
+    // The book has no password of its own: ThinkPhonics opens it only after the parent PIN. Leaving it (Home, another
+    // app, the phone sleeping) closes it, so the PIN is needed again. A system picker we opened ourselves does not.
 
     @Override
     protected void onStart() {
         super.onStart();
-        if (Session.exitRequested) {
-            Session.exitRequested = false;
-            finish();
-            return;
-        }
-        Session.lockShowing = false;
         Session.clearExternal();
-        if (Session.locked) {
-            root.setVisibility(View.INVISIBLE);
-            Session.lockShowing = true;
-            startActivity(new Intent(this, LockActivity.class));
-        } else {
-            root.setVisibility(View.VISIBLE);
-            refreshHeader();
-        }
+        refreshHeader();
     }
 
     @Override
     protected void onStop() {
         super.onStop();
-        // Leaving the app locks it, except while the lock screen itself or a system picker we opened is on top.
-        if (!isChangingConfigurations() && !Session.lockShowing && !Session.consumeExternal()) Session.locked = true;
+        if (!isChangingConfigurations() && !Session.consumeExternal()) finish();
     }
 
+    /** "Close the book": back to ThinkPhonics. */
     void lockNow() {
-        Session.locked = true;
-        root.setVisibility(View.INVISIBLE);
-        Session.lockShowing = true;
-        startActivity(new Intent(this, LockActivity.class));
+        finish();
     }
 
     // ------------------------------------------------------------------ talking to other apps

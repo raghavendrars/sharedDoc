@@ -74,6 +74,8 @@ public class MainActivity extends Activity {
         speaker.missing = lang -> offerVoice(lang, false);
         root = new FrameLayout(this);
         setContentView(root);
+        Fonts.install(this);
+        Glass.init(this);
         home();
     }
 
@@ -101,6 +103,7 @@ public class MainActivity extends Activity {
         if (imm != null) imm.hideSoftInputFromWindow(root.getWindowToken(), 0);
         root.removeAllViews();
         root.addView(v, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        Glass.dress(root, v);
         getWindow().setStatusBarColor(Ui.darker(barColor));
         v.setAlpha(0f);
         v.animate().alpha(1f).setDuration(220).start();

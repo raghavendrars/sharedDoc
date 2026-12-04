@@ -3,8 +3,8 @@ package com.kidslearn.app;
 import android.content.Intent;
 
 /**
- * The grown-ups' apps that live inside ThinkPhonics: Expense Tracker (the PocketLedger app, which also keeps its own
- * password) and Interview Desk. Both open only after the parent PIN, and in their own screens, so a child pressing
+ * The grown-ups' apps that live inside ThinkPhonics: Expense Tracker (the PocketLedger app; the parent PIN is its
+ * only lock) and Interview Desk. Both open only after the parent PIN, and in their own screens, so a child pressing
  * Back lands on the children's home, never in the parents area.
  */
 final class GrownUps {

@@ -35,26 +35,19 @@
 
             <TextView style="@style/SectionTitle" android:text="Security" />
 
-            <Switch
-                android:id="@+id/bioSwitch"
+            <TextView
                 android:layout_width="match_parent"
-                android:layout_height="48dp"
+                android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="Unlock with fingerprint"
+                android:text="This book is protected by the ThinkPhonics parent PIN. It closes by itself when you leave it, so the PIN is needed to open it again."
                 android:textColor="@color/text"
                 android:textSize="15sp" />
-
-            <Button
-                android:id="@+id/changePassword"
-                style="@style/OutlineButton"
-                android:layout_marginTop="6dp"
-                android:text="Change password" />
 
             <Button
                 android:id="@+id/lockNow"
                 style="@style/OutlineButton"
                 android:layout_marginTop="10dp"
-                android:text="Lock now" />
+                android:text="Close the book" />
         </LinearLayout>
 
         <LinearLayout style="@style/Card" android:layout_marginTop="12dp">

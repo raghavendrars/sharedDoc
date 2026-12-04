@@ -138,9 +138,11 @@ final class HomeScreen {
         themeGo[themes.length] = QuizScreen.open(a, kannada ? QuizScreen.KN_VOCAB : QuizScreen.HI_VOCAB);
         Runnable vocab = menu(a, kannada ? "ಪದ ಸಂಪತ್ತು  Vocabulary" : "शब्द भंडार  Vocabulary", c, themeLabels, themeGo);
         Runnable write = menu(a, kannada ? "Write Kannada" : "Write Hindi", c,
-                new String[]{"✍️  Letters", "✍️  Numbers " + Data.digits(123, lang), "✍️  " + (kannada ? "Gunitakshara (choose a letter)" : "Barakhadi (choose a letter)")},
-                new Runnable[]{WriteScreen.open(a, kannada ? 3 : 4), WriteScreen.open(a, kannada ? 5 : 6), GuniScreen.open(a, lang, c)},
-                new int[]{0, 0, 1});
+                new String[]{"✍️  Letters", "✍️  Numbers " + Data.digits(123, lang), "✍️  " + (kannada ? "Gunitakshara (choose a letter)" : "Barakhadi (choose a letter)"),
+                        "🖋️  Handwriting · letters", "🖋️  Handwriting · words", "🖋️  Handwriting · sentences"},
+                new Runnable[]{WriteScreen.open(a, kannada ? 3 : 4), WriteScreen.open(a, kannada ? 5 : 6), GuniScreen.open(a, lang, c),
+                        Handwriting.open(a, lang, 0), Handwriting.open(a, lang, 1), Handwriting.open(a, lang, 2)},
+                new int[]{0, 0, 1, 0, 0, 1});
         Runnable games = menu(a, kannada ? "Kannada games" : "Hindi games", c,
                 new String[]{"🧩  Match letter & picture", "🧩  Match word & picture", "🔗  Match the following",
                         "❓  Letter quiz", kannada ? "ಕಿ  Gunitakshara quiz" : "कि  Barakhadi quiz", "🏆  Vocabulary quiz",
@@ -184,7 +186,8 @@ final class HomeScreen {
 
         LinearLayout head = new LinearLayout(a);
         head.setGravity(Gravity.CENTER_VERTICAL);
-        head.setBackgroundColor(COLOR);
+        if (Glass.on) head.setBackground(Glass.bar(a, COLOR));
+        else head.setBackgroundColor(COLOR);
         int p = Ui.dp(a, 14);
         head.setPadding(p, p, p, p);
         TextView title = Ui.text(a, "ThinkPhonics", 24, Color.WHITE, true);
@@ -248,6 +251,7 @@ final class HomeScreen {
                         new String[]{"🔤  Letters", "🔢  Numbers", "📝  Words", "ಅ  Kannada", "अ  Hindi"},
                         new Runnable[]{WriteScreen.open(a, 0), WriteScreen.open(a, 1), WriteScreen.open(a, 2), WriteScreen.open(a, 3), WriteScreen.open(a, 4)},
                         new int[]{0, 0, 1, 0, 0})),
+                new Tile("🖋️", "Handwriting", Handwriting.COLOR, Handwriting.menu(a)),
                 new Tile("🧩", "Make Sentences", 0xFF8E24AA, menu(a, "Make Sentences", SentenceScreen.COLOR,
                         new String[]{"🔀  Jumbled sentences", "🤪  Silly sentence maker", "✏️  Write your own"},
                         new Runnable[]{() -> a.show(SentenceScreen.jumbled(a), false, SentenceScreen.COLOR, MainActivity.QUIZ),
@@ -302,7 +306,8 @@ final class HomeScreen {
                 new Tile("🧩", "Puzzle box", MemoryGames.PCOLOR, MemoryGames.puzzleMenu(a)),
                 new Tile("🤖", "Robo friend", RoboChat.ROBO, RoboChat.buddy(a)),
                 new Tile("🦉", "Ask Gyan", RoboChat.GYAN, RoboChat.knowledge(a)),
-                new Tile("🐱", "Talking cat", TalkingCat.COLOR, TalkingCat.open(a))});
+                new Tile("🐱", "Talking cat", TalkingCat.COLOR, TalkingCat.open(a)),
+                new Tile("🌐", "Speak & translate", TalkTranslate.COLOR, TalkTranslate.open(a))});
 
         section(a, list, "🧘 Yoga", new Tile[]{
                 new Tile("📚", "Yoga stories", Yoga.COLOR, Yoga.stories(a)),

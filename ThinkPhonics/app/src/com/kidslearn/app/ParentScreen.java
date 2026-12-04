@@ -106,7 +106,116 @@ final class ParentScreen {
                     if (pinOk(a, e.getText().toString())) ok.run();
                     else Toast.makeText(a, "Wrong PIN", Toast.LENGTH_SHORT).show();
                 })
+                .setNeutralButton("Forgot PIN?", (d, w) -> forgotPin(a, ok))
                 .setNegativeButton("Cancel", null).show();
+    }
+
+    // ---- forgotten PIN: the phone's own screen lock, or the recovery code written down when the PIN was made ----
+
+    private static final String REC_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // no 0/O, 1/I/L
+    private static final int REC_TRIES = 5;
+    private static final long REC_WAIT = 15 * 60_000L;
+
+    private static String normalCode(String s) {
+        return s.toUpperCase(Locale.ROOT).replaceAll("[^A-Z0-9]", "");
+    }
+
+    static void forgotPin(final MainActivity a, final Runnable ok) {
+        final android.app.KeyguardManager km = (android.app.KeyguardManager) a.getSystemService(Context.KEYGUARD_SERVICE);
+        final boolean lock = km != null && km.isDeviceSecure();
+        final boolean code = a.prefs.contains("pinRecHash");
+        if (!lock && !code) {
+            new AlertDialog.Builder(a).setTitle("Reset the parent PIN")
+                    .setMessage("To reset the PIN, a grown-up must prove it is them. This phone has no screen lock, and no recovery code was saved.\n\n"
+                            + "Set a screen lock (PIN, pattern or fingerprint) in the phone's Settings, then tap \"Forgot PIN?\" again.")
+                    .setPositiveButton("Open Settings", (d, w) -> {
+                        try {
+                            a.startActivity(new Intent(android.provider.Settings.ACTION_SECURITY_SETTINGS));
+                        } catch (Exception ex) {
+                            Toast.makeText(a, "Open Settings › Security on the phone", Toast.LENGTH_LONG).show();
+                        }
+                    })
+                    .setNegativeButton("Cancel", null).show();
+            return;
+        }
+        AlertDialog.Builder b = new AlertDialog.Builder(a).setTitle("Reset the parent PIN")
+                .setMessage("Only a grown-up can do this. Choose how to prove it is you, then make a new PIN.")
+                .setNegativeButton("Cancel", null);
+        if (lock) b.setPositiveButton("📱 Phone's screen lock", (d, w) -> {
+            @SuppressWarnings("deprecation")
+            Intent i = km.createConfirmDeviceCredentialIntent("Reset the ThinkPhonics PIN", "Unlock with the phone's PIN, pattern or fingerprint");
+            if (i == null) {
+                Toast.makeText(a, "The phone's screen lock is not available", Toast.LENGTH_LONG).show();
+                return;
+            }
+            a.forResult(i, "The phone's screen lock is not available", (res, data) -> {
+                if (res == Activity.RESULT_OK) newPinAfterReset(a, ok);
+                else Toast.makeText(a, "The PIN was not reset", Toast.LENGTH_SHORT).show();
+            });
+        });
+        if (code) b.setNeutralButton("🔑 Recovery code", (d, w) -> askRecoveryCode(a, ok));
+        b.show();
+    }
+
+    private static void askRecoveryCode(final MainActivity a, final Runnable ok) {
+        long wait = a.prefs.getLong("pinRecUntil", 0) - System.currentTimeMillis();
+        if (wait > 0) {
+            Toast.makeText(a, "Too many wrong codes. Try again in " + (wait / 60_000 + 1) + " min.", Toast.LENGTH_LONG).show();
+            return;
+        }
+        final EditText e = new EditText(a);
+        e.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+        e.setHint("XXXX-XXXX");
+        e.setGravity(Gravity.CENTER);
+        e.setTextSize(24);
+        new AlertDialog.Builder(a).setTitle("Recovery code")
+                .setMessage("Type the 8-letter recovery code you wrote down when the PIN was made.")
+                .setView(padded(a, e))
+                .setPositiveButton("OK", (d, w) -> {
+                    String typed = normalCode(e.getText().toString());
+                    if (hash(a.prefs.getString("pinRecSalt", ""), typed).equals(a.prefs.getString("pinRecHash", ""))) {
+                        // the code is used up: a new one is shown after the new PIN is saved
+                        a.prefs.edit().remove("pinRecHash").remove("pinRecSalt").putInt("pinRecBad", 0).apply();
+                        newPinAfterReset(a, ok);
+                    } else {
+                        int bad = a.prefs.getInt("pinRecBad", 0) + 1;
+                        if (bad >= REC_TRIES) {
+                            a.prefs.edit().putInt("pinRecBad", 0).putLong("pinRecUntil", System.currentTimeMillis() + REC_WAIT).apply();
+                            Toast.makeText(a, "Wrong code. Wait " + REC_WAIT / 60_000 + " minutes before trying again.", Toast.LENGTH_LONG).show();
+                        } else {
+                            a.prefs.edit().putInt("pinRecBad", bad).apply();
+                            Toast.makeText(a, "Wrong code (" + (REC_TRIES - bad) + " tries left)", Toast.LENGTH_LONG).show();
+                        }
+                    }
+                })
+                .setNegativeButton("Cancel", null).show();
+    }
+
+    private static void newPinAfterReset(MainActivity a, Runnable ok) {
+        Toast.makeText(a, "Now make a new parent PIN", Toast.LENGTH_SHORT).show();
+        createPin(a, ok);
+    }
+
+    /** Makes a new recovery code, keeps only its hash, and shows it once so the parent can write it down. */
+    static void showNewRecoveryCode(final MainActivity a, final Runnable then) {
+        SecureRandom r = new SecureRandom();
+        StringBuilder c = new StringBuilder();
+        for (int i = 0; i < 8; i++) c.append(REC_CHARS.charAt(r.nextInt(REC_CHARS.length())));
+        byte[] s = new byte[16];
+        r.nextBytes(s);
+        String salt = Base64.encodeToString(s, Base64.NO_WRAP);
+        a.prefs.edit().putString("pinRecSalt", salt).putString("pinRecHash", hash(salt, c.toString())).putInt("pinRecBad", 0).apply();
+        TextView t = Ui.text(a, c.substring(0, 4) + "-" + c.substring(4), 34, Ui.INK, true);
+        t.setTypeface(android.graphics.Typeface.MONOSPACE, android.graphics.Typeface.BOLD);
+        t.setTextIsSelectable(true);
+        t.setPadding(0, Ui.dp(a, 12), 0, Ui.dp(a, 4));
+        new AlertDialog.Builder(a).setTitle("🔑 Your recovery code")
+                .setMessage("Write this code on paper and keep it away from the children. If you forget the PIN, tap \"Forgot PIN?\" and type this code to make a new PIN.\n\nIt is shown only now.")
+                .setView(padded(a, t))
+                .setCancelable(false)
+                .setPositiveButton("I have written it down", (d, w) -> {
+                    if (then != null) then.run();
+                }).show();
     }
 
     static void createPin(final MainActivity a, final Runnable ok) {
@@ -125,7 +234,9 @@ final class ParentScreen {
                     } else {
                         savePin(a, x);
                         Toast.makeText(a, "PIN saved", Toast.LENGTH_SHORT).show();
-                        ok.run();
+                        // first PIN, or the old recovery code was just used up: give the parent a code to write down
+                        if (!a.prefs.contains("pinRecHash")) showNewRecoveryCode(a, ok);
+                        else ok.run();
                     }
                 })
                 .setNegativeButton("Cancel", null).show();
@@ -218,8 +329,113 @@ final class ParentScreen {
         return b;
     }
 
+    /** Speak & translate: optional Google Cloud Translation key (kept in its own settings file, never in backups). */
+    private static void translateCard(final MainActivity a, LinearLayout list) {
+        LinearLayout c = card(a, list, "🌐 Speak & translate");
+        final String key = Translator.key(a);
+        line(a, c, key.isEmpty() ? "Translating with: the free Google Translate service. No key is needed, but Google often refuses apps on it; then the screen offers \"Open in Google Translate\". A key below makes translation reliable."
+                : "Translating with: your Google Cloud key (…" + key.substring(Math.max(0, key.length() - 4)) + "). If it fails, the free service is used.", Ui.INK);
+        line(a, c, "Speech-to-text always uses Google's speech service on this phone, through the phone's Google account. No key is needed for that.", 0xFF78909C);
+        final EditText field = new EditText(a);
+        field.setHint(key.isEmpty() ? "Google Cloud API key (optional)" : "Paste a new key to replace it");
+        field.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        field.setSingleLine(true);
+        c.addView(field);
+        LinearLayout row = new LinearLayout(a);
+        row.addView(smallButton(a, "Save", () -> {
+            String k = field.getText().toString().trim();
+            if (k.length() < 20) {
+                Toast.makeText(a, "That does not look like an API key", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            Translator.setKey(a, k);
+            Toast.makeText(a, "Key saved", Toast.LENGTH_SHORT).show();
+            refresh(a);
+        }));
+        row.addView(gapView(a));
+        row.addView(smallButton(a, "Test", () -> {
+            Toast.makeText(a, "Testing…", Toast.LENGTH_SHORT).show();
+            Translator.translate(a, "Good morning! Shall we read a story?", "en", "kn", null, (out, via, note) ->
+                    new AlertDialog.Builder(a).setTitle(out == null ? "Translation failed" : "Translation works")
+                            .setMessage((out == null ? "" : out + "\n\nUsing: " + via) + (note == null ? "" : "\n\n" + note))
+                            .setPositiveButton("OK", null).show());
+        }));
+        if (!key.isEmpty()) {
+            row.addView(gapView(a));
+            row.addView(smallButton(a, "Remove key", () -> {
+                Translator.setKey(a, null);
+                refresh(a);
+            }));
+        }
+        LinearLayout.LayoutParams rl = Ui.lp(Ui.MATCH, Ui.WRAP, 0);
+        rl.topMargin = Ui.dp(a, 8);
+        c.addView(row, rl);
+        String sha = Translator.certSha1(a);
+        TextView how = line(a, c, "To get a key: console.cloud.google.com → create a project → turn on \"Cloud Translation API\" (billing must be set up; "
+                + "the first 500,000 letters each month are free) → APIs & Services → Credentials → Create credentials → API key. "
+                + "Restrict the key to Android apps with:\nPackage: " + a.getPackageName() + "\nSHA-1: " + (sha == null ? "unknown" : sha)
+                + "\nThe key is stored only on this phone and is not put into backup files.", 0xFF78909C);
+        how.setTextIsSelectable(true);
+    }
+
+    private static View gapView(MainActivity a) {
+        View v = new View(a);
+        v.setLayoutParams(new LinearLayout.LayoutParams(Ui.dp(a, 8), 1));
+        return v;
+    }
+
+    /** Kannada and Hindi letters: shows whether the phone has the fonts, and lets a parent force the app's own. */
+    private static void fontsCard(final MainActivity a, LinearLayout list) {
+        LinearLayout c = card(a, list, "🎨 Look & letters");
+        CheckBox glass = new CheckBox(a);
+        glass.setText("Glass look: see-through glassy buttons and menus on a soft colourful background");
+        glass.setTextSize(16);
+        glass.setChecked(Glass.on);
+        glass.setOnCheckedChangeListener((b, on) -> {
+            a.prefs.edit().putBoolean("glass", on).apply();
+            Glass.on = on;
+            refresh(a);
+        });
+        c.addView(glass);
+        line(a, c, Glass.REAL_BLUR ? "This phone (Android " + android.os.Build.VERSION.RELEASE + ") supports real blur, so the glass look is at its best."
+                : "This phone (Android " + android.os.Build.VERSION.RELEASE + ") has no real blur (it needs Android 12), so a lighter glass look is drawn instead. It is off unless you turn it on.", 0xFF78909C);
+        CheckBox round = new CheckBox(a);
+        round.setText("Rounded, child-friendly app font (Baloo) for English, Kannada and Hindi");
+        round.setTextSize(16);
+        round.setChecked(a.prefs.getBoolean("uiFont", true));
+        round.setOnCheckedChangeListener((b, on) -> {
+            a.prefs.edit().putBoolean("uiFont", on).apply();
+            Fonts.setRounded(on);
+            a.recreate(); // text views keep the font they were given, so rebuild everything
+        });
+        c.addView(round);
+        boolean kn = Fonts.phoneHasKannada(), hi = Fonts.phoneHasHindi();
+        line(a, c, (kn ? "✅" : "➕") + " Kannada (ಕನ್ನಡ): " + (kn ? "this phone has a font" : "this phone has no font, so the app uses its own"), Ui.INK);
+        line(a, c, (hi ? "✅" : "➕") + " Hindi (हिंदी): " + (hi ? "this phone has a font" : "this phone has no font, so the app uses its own"), Ui.INK);
+        CheckBox own = new CheckBox(a);
+        own.setText("Always use the app's own Kannada & Hindi fonts (Noto Sans), even when the phone has some");
+        own.setTextSize(16);
+        own.setChecked(a.prefs.getBoolean("ownFonts", false));
+        own.setOnCheckedChangeListener((b, on) -> {
+            a.prefs.edit().putBoolean("ownFonts", on).apply();
+            Fonts.setForced(on);
+            refresh(a);
+        });
+        c.addView(own);
+        line(a, c, "Android does not let an app add fonts to the whole phone, so ThinkPhonics carries its own and uses them inside the app (lessons, games and this screen). "
+                + "If letters look like boxes in other apps, update Android or add the language in Settings › System › Languages.", 0xFF78909C);
+    }
+
+    private static final String SCROLL = "parentsScroll";
+
+    /** Rebuild the parents page, keeping the parent at the same place on it. */
     private static void refresh(MainActivity a) {
-        a.show(dashboard(a), false, COLOR, MainActivity.NONE);
+        View old = a.root.findViewWithTag(SCROLL);
+        final int y = old != null ? old.getScrollY() : 0;
+        View page = dashboard(a);
+        a.show(page, false, COLOR, MainActivity.NONE);
+        final View sv = page.findViewWithTag(SCROLL);
+        if (sv != null && y > 0) sv.post(() -> sv.scrollTo(0, y));
     }
 
     static View dashboard(final MainActivity a) {
@@ -377,6 +593,9 @@ final class ParentScreen {
         c.addView(online);
         line(a, c, "Questions come from opentdb.com (in English, easy level) and are not checked by this app. Without internet the built-in questions are used.", 0xFF78909C);
 
+        translateCard(a, list);
+        fontsCard(a, list);
+
         // class and reading help
         c = card(a, list, "🎓 Class & reading help");
         line(a, c, "Class: " + Grade.NAMES[a.grade()] + ". Harder lessons appear as the class goes up.", Ui.INK);
@@ -528,7 +747,7 @@ final class ParentScreen {
 
         // the grown-ups' own apps (already behind this PIN)
         c = card(a, list, "🧰 Grown-ups' apps");
-        line(a, c, "Expense Tracker keeps your household expenses with its own password. Interview Desk runs multiple-choice job interviews and keeps the results on this phone.", 0xFF78909C);
+        line(a, c, "Expense Tracker keeps your household expenses, protected by this PIN (it closes when you leave it). Interview Desk runs multiple-choice job interviews and keeps the results on this phone.", 0xFF78909C);
         LinearLayout gu = new LinearLayout(a);
         gu.setPadding(0, Ui.dp(a, 8), 0, 0);
         gu.addView(smallButton(a, "💰 Expense Tracker", () -> {
@@ -543,7 +762,18 @@ final class ParentScreen {
 
         // PIN & help
         c = card(a, list, "🔑 PIN and help");
-        c.addView(smallButton(a, "Change PIN", () -> askPin(a, "Change PIN", () -> createPin(a, () -> refresh(a)))));
+        LinearLayout pr = new LinearLayout(a);
+        pr.addView(smallButton(a, "Change PIN", () -> askPin(a, "Change PIN", () -> createPin(a, () -> refresh(a)))), Ui.lp(a, 0, Ui.WRAP, 1, 4));
+        pr.addView(smallButton(a, "🔑 New recovery code", () -> new AlertDialog.Builder(a).setTitle("New recovery code")
+                .setMessage(a.prefs.contains("pinRecHash")
+                        ? "Make a new recovery code? The old one will stop working."
+                        : "Make a recovery code? You can use it to reset the PIN if you forget it.")
+                .setPositiveButton("Make code", (d, w) -> showNewRecoveryCode(a, () -> refresh(a)))
+                .setNegativeButton("Cancel", null).show()), Ui.lp(a, 0, Ui.WRAP, 1, 4));
+        c.addView(pr);
+        line(a, c, a.prefs.contains("pinRecHash")
+                ? "Forgot the PIN? Tap \"Forgot PIN?\" on the PIN box and unlock with the phone's screen lock, or type your recovery code."
+                : "No recovery code yet. Make one and write it down: if you forget the PIN, it (or the phone's screen lock) lets you make a new one.", 0xFF78909C);
         line(a, c, "Kannada and Hindi audio uses the phone's text-to-speech voices. If a voice is missing, the app offers to install it. You can also do it here:", 0xFF78909C);
         LinearLayout vi = new LinearLayout(a);
         vi.setPadding(0, Ui.dp(a, 8), 0, 0);
@@ -560,6 +790,7 @@ final class ParentScreen {
         c.addView(vi);
 
         ScrollView sv = new ScrollView(a);
+        sv.setTag(SCROLL);
         sv.addView(list);
         page.addView(sv, Ui.lp(Ui.MATCH, 0, 1));
         return page;

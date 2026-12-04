@@ -27,6 +27,9 @@
             <action android:name="android.speech.action.RECOGNIZE_SPEECH" />
         </intent>
         <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+        <intent>
             <action android:name="android.intent.action.VIEW" />
             <data android:scheme="https" />
         </intent>
@@ -56,16 +59,9 @@
             </intent-filter>
         </activity>
 
-        <!-- Grown-ups area (opened only after the parent PIN). Expense Tracker keeps its own password too. -->
+        <!-- Grown-ups area (opened only after the parent PIN; Expense Tracker closes whenever it is left). -->
         <activity
             android:name="com.pocketledger.app.MainActivity"
-            android:exported="false"
-            android:label="Expense Tracker"
-            android:theme="@style/LedgerTheme"
-            android:screenOrientation="portrait"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name="com.pocketledger.app.LockActivity"
             android:exported="false"
             android:label="Expense Tracker"
             android:theme="@style/LedgerTheme"

@@ -304,7 +304,11 @@ final class Prefs {
         return c.getApplicationContext().getSharedPreferences("settings", Context.MODE_PRIVATE);
     }
 
-    static boolean hasPassword(Context c) { return sp(c).getString("pw_hash", null) != null; }
+    /** The book used to have its own password and fingerprint lock; the parent PIN replaces them. */
+    static void forgetOldPassword(Context c) {
+        if (sp(c).contains("pw_hash") || sp(c).contains("biometric"))
+            sp(c).edit().remove("pw_hash").remove("pw_salt").remove("biometric").apply();
+    }
 
     static String bookName(Context c) {
         String n = sp(c).getString("book_name", "");
@@ -313,52 +317,15 @@ final class Prefs {
 
     static void setBookName(Context c, String name) { sp(c).edit().putString("book_name", name.trim()).apply(); }
 
-    static boolean biometric(Context c) { return sp(c).getBoolean("biometric", false); }
-
-    static void setBiometric(Context c, boolean on) { sp(c).edit().putBoolean("biometric", on).apply(); }
-
     static long lastBackup(Context c) { return sp(c).getLong("last_backup", 0); }
 
     static void setLastBackup(Context c, long when) { sp(c).edit().putLong("last_backup", when).apply(); }
-
-    private static byte[] derive(String pw, byte[] salt) throws Exception {
-        PBEKeySpec spec = new PBEKeySpec(pw.toCharArray(), salt, 60000, 256);
-        return SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).getEncoded();
-    }
-
-    static boolean setPassword(Context c, String pw) {
-        try {
-            byte[] salt = new byte[16];
-            new SecureRandom().nextBytes(salt);
-            sp(c).edit()
-                    .putString("pw_salt", Base64.encodeToString(salt, Base64.NO_WRAP))
-                    .putString("pw_hash", Base64.encodeToString(derive(pw, salt), Base64.NO_WRAP))
-                    .commit();
-            return true;
-        } catch (Exception e) {
-            return false;
-        }
-    }
-
-    static boolean checkPassword(Context c, String pw) {
-        try {
-            String salt = sp(c).getString("pw_salt", null), hash = sp(c).getString("pw_hash", null);
-            if (salt == null || hash == null) return false;
-            return MessageDigest.isEqual(derive(pw, Base64.decode(salt, Base64.NO_WRAP)), Base64.decode(hash, Base64.NO_WRAP));
-        } catch (Exception e) {
-            return false;
-        }
-    }
 }
 
-/** Whether the app is currently locked. It locks again whenever it is sent to the background. */
+/** The book closes whenever it is sent to the background, except for system screens it opened itself. */
 final class Session {
     private Session() { }
 
-    static boolean locked = true;
-    static boolean lockShowing;
-    /** Set when Back is pressed on the lock screen: the expense book closes and ThinkPhonics shows again. */
-    static boolean exitRequested;
     /** Set just before opening a system screen (contact picker, file picker, share sheet) so that does not lock the app. */
     private static long externalAt;
 

@@ -1,6 +1,11 @@
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100%; }
-body { font-family: "Baloo 2", "Nunito", system-ui, -apple-system, Roboto, "Noto Sans", "Noto Sans Kannada", "Noto Sans Devanagari", sans-serif;
+/* the app's own Kannada and Hindi fonts, used only for letters the phone's fonts cannot draw */
+@font-face { font-family: "TP Kannada"; src: url("fonts/NotoSansKannada-Regular.ttf"); unicode-range: U+0C80-0CFF, U+200C-200D, U+25CC; }
+@font-face { font-family: "TP Devanagari"; src: url("fonts/NotoSansDevanagari-Regular.ttf"); unicode-range: U+0900-097F, U+A8E0-A8FF, U+200C-200D, U+25CC; }
+@font-face { font-family: "Baloo 2"; src: url("fonts/Baloo2.ttf"); font-weight: 400 800; }
+@font-face { font-family: "Baloo Tamma 2"; src: url("fonts/BalooTamma2.ttf"); font-weight: 400 800; unicode-range: U+0C80-0CFF, U+200C-200D, U+25CC; }
+body { font-family: "Baloo 2", "Baloo Tamma 2", "Nunito", system-ui, -apple-system, Roboto, "Noto Sans", "Noto Sans Kannada", "Noto Sans Devanagari", "TP Kannada", "TP Devanagari", sans-serif;
   background: #FFF8E7; color: #2B2D42; font-size: 17px; line-height: 1.4; user-select: none; -webkit-user-select: none; }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; border: 0; }

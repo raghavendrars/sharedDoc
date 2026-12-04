@@ -506,13 +506,11 @@ final class ReportPage {
 final class MorePage {
     private final MainActivity a;
     private final EditText bookName;
-    private final Switch bioSwitch;
     private final TextView backupInfo;
 
     MorePage(MainActivity a, View v) {
         this.a = a;
         bookName = v.findViewById(R.id.bookNameEdit);
-        bioSwitch = v.findViewById(R.id.bioSwitch);
         backupInfo = v.findViewById(R.id.backupInfo);
         ((TextView) v.findViewById(R.id.aboutText)).setText("Your entries are stored on this phone only.  Version 1.0");
 
@@ -524,13 +522,6 @@ final class MorePage {
             a.toast("Name saved.");
         });
 
-        boolean bio = Bio.available(a);
-        bioSwitch.setEnabled(bio);
-        bioSwitch.setChecked(bio && Prefs.biometric(a));
-        if (!bio) bioSwitch.setText("Fingerprint (not set up on this phone)");
-        bioSwitch.setOnCheckedChangeListener((b, on) -> Prefs.setBiometric(a, on));
-
-        v.findViewById(R.id.changePassword).setOnClickListener(x -> changePassword());
         v.findViewById(R.id.lockNow).setOnClickListener(x -> a.lockNow());
         v.findViewById(R.id.backupNow).setOnClickListener(x -> backupNow());
         v.findViewById(R.id.restoreBackup).setOnClickListener(x -> a.pickUpload());
@@ -566,40 +557,5 @@ final class MorePage {
         if (!a.share(f, null, "com.google.android.apps.docs")) a.saveAs(f);
         Prefs.setLastBackup(a, System.currentTimeMillis());
         onShow();
-    }
-
-    private void changePassword() {
-        LinearLayout box = new LinearLayout(a);
-        box.setOrientation(LinearLayout.VERTICAL);
-        int pad = UiUtil.dp(box, 22);
-        box.setPadding(pad, UiUtil.dp(box, 8), pad, 0);
-        final EditText current = field(box, "Current password"), fresh = field(box, "New password"), again = field(box, "Repeat new password");
-
-        final AlertDialog dlg = new AlertDialog.Builder(a)
-                .setTitle("Change password")
-                .setView(box)
-                .setNegativeButton("Cancel", null)
-                .setPositiveButton("Change", null)
-                .create();
-        dlg.setOnShowListener(d -> dlg.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(x -> {
-            String n = fresh.getText().toString();
-            if (!Prefs.checkPassword(a, current.getText().toString())) { current.setError("Wrong password"); return; }
-            if (n.length() < 4) { fresh.setError("Use at least 4 characters"); return; }
-            if (!n.equals(again.getText().toString())) { again.setError("Does not match"); return; }
-            if (!Prefs.setPassword(a, n)) { a.toast("The password could not be saved."); return; }
-            a.dataChanged();
-            a.toast("Password changed.");
-            dlg.dismiss();
-        }));
-        dlg.show();
-    }
-
-    private EditText field(LinearLayout box, String hint) {
-        EditText e = new EditText(a);
-        e.setHint(hint);
-        e.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
-        e.setSingleLine(true);
-        box.addView(e, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        return e;
     }
 }
