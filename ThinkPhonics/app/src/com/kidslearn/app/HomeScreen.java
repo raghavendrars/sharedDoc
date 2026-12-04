@@ -233,7 +233,7 @@ final class HomeScreen {
                 new Tile("📆", "Today is…", 0xFF00897B, DailyPractice.today(a)),
                 new Tile("🗓️", "Days of the week", 0xFF0097A7, DailyPractice.days(a)),
                 new Tile("📅", "Months", 0xFF00838F, DailyPractice.months(a)),
-                new Tile("🔢", "Numbers 1 to 20", 0xFF006064, DailyPractice.numbers(a))});
+                new Tile("🔢", "Numbers 1 to 100", 0xFF006064, DailyPractice.numbers(a))});
 
         section(a, list, "📖 Learn to read", new Tile[]{
                 new Tile("🪜", "Phonics steps", PhonicsCourse.COLOR, PhonicsCourse.open(a)),
@@ -297,6 +297,13 @@ final class HomeScreen {
                 new Tile("🔎", "Word search", WordSearch.COLOR, WordSearch.open(a)),
                 new Tile("🧠", "Think & reason", ThinkGames.COLOR, ThinkGames.open(a))});
 
+        section(a, list, "💬 Brain & talk", new Tile[]{
+                new Tile("🧠", "Memory gym", MemoryGames.COLOR, MemoryGames.memoryMenu(a)),
+                new Tile("🧩", "Puzzle box", MemoryGames.PCOLOR, MemoryGames.puzzleMenu(a)),
+                new Tile("🤖", "Robo friend", RoboChat.ROBO, RoboChat.buddy(a)),
+                new Tile("🦉", "Ask Gyan", RoboChat.GYAN, RoboChat.knowledge(a)),
+                new Tile("🐱", "Talking cat", TalkingCat.COLOR, TalkingCat.open(a))});
+
         section(a, list, "🧘 Yoga", new Tile[]{
                 new Tile("📚", "Yoga stories", Yoga.COLOR, Yoga.stories(a)),
                 new Tile("🎵", "Sing & move", 0xFF7CB342, Yoga.sing(a)),
@@ -312,6 +319,8 @@ final class HomeScreen {
                 new Tile("🤖", "Code the robot", CodeRobot.COLOR, CodeRobot.open(a)),
                 new Tile("✨", "Glow doodle", GlowDoodle.COLOR, GlowDoodle.open(a)),
                 new Tile("🧱", "Blockhaven Mini", BlockGame.COLOR, BlockGame.open(a)),
+                new Tile("⛏️", "Blockhaven 3D", VoxelGame.COLOR, VoxelGame.open(a)),
+                new Tile("🏍️", "Bike race", BikeRace.COLOR, BikeRace.open(a)),
                 new Tile("🏎️", "Turbo Circuit Mini", RaceGame.COLOR, RaceGame.open(a)),
                 new Tile("🔍", "Scavenger hunt", HuntScreen.COLOR, HuntScreen.shelf(a)),
                 new Tile("🧺", "Sensory bin", BinScreen.COLOR, menu(a, "Sensory bin", BinScreen.COLOR,
@@ -326,6 +335,11 @@ final class HomeScreen {
                 new Tile("अ", "Hindi", QuizScreen.COLORS[QuizScreen.HINDI], a.withVoice("hi", language(a, false))),
                 new Tile("🕉️", "Daily slokas", SlokaScreen.COLOR, SlokaScreen.shelf(a)),
                 new Tile("▶️", "My videos", 0xFFC62828, () -> a.show(ParentScreen.videos(a), false, 0xFFC62828))});
+
+        section(a, list, "🔒 Grown-ups (PIN)", new Tile[]{
+                new Tile("💰", "Expense Tracker", GrownUps.LEDGER, GrownUps.ledger(a)),
+                new Tile("🧑‍💼", "Interview Desk", GrownUps.DESK, GrownUps.desk(a)),
+                new Tile("👪", "Parents area", 0xFF546E7A, () -> ParentScreen.open(a))});
 
         ScrollView scroll = new ScrollView(a);
         scroll.addView(list);

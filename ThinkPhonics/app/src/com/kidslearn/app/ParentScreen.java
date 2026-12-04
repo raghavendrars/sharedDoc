@@ -526,6 +526,21 @@ final class ParentScreen {
         br.addView(smallButton(a, "Import backup", () -> importBackup(a)), Ui.lp(a, 0, Ui.WRAP, 1, 4));
         c.addView(br);
 
+        // the grown-ups' own apps (already behind this PIN)
+        c = card(a, list, "🧰 Grown-ups' apps");
+        line(a, c, "Expense Tracker keeps your household expenses with its own password. Interview Desk runs multiple-choice job interviews and keeps the results on this phone.", 0xFF78909C);
+        LinearLayout gu = new LinearLayout(a);
+        gu.setPadding(0, Ui.dp(a, 8), 0, 0);
+        gu.addView(smallButton(a, "💰 Expense Tracker", () -> {
+            a.home();
+            a.startActivity(new android.content.Intent(a, com.pocketledger.app.MainActivity.class));
+        }), Ui.lp(a, 0, Ui.WRAP, 1, 4));
+        gu.addView(smallButton(a, "🧑‍💼 Interview Desk", () -> {
+            a.home();
+            a.startActivity(new android.content.Intent(a, DeskActivity.class));
+        }), Ui.lp(a, 0, Ui.WRAP, 1, 4));
+        c.addView(gu);
+
         // PIN & help
         c = card(a, list, "🔑 PIN and help");
         c.addView(smallButton(a, "Change PIN", () -> askPin(a, "Change PIN", () -> createPin(a, () -> refresh(a)))));

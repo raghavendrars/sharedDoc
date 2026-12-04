@@ -15,7 +15,7 @@ import java.util.Random;
 
 /**
  * Daily practice in English, Kannada and Hindi: days of the week, months (the calendar months and the Indian months),
- * numbers 1 to 20, a "today is…" card, quizzes, and a short mixed practice that changes every day and keeps a streak.
+ * numbers 1 to 100, a "today is…" card, quizzes, and a short mixed practice that changes every day and keeps a streak.
  */
 final class DailyPractice {
     static final int COLOR = 0xFF00796B;
@@ -65,10 +65,21 @@ final class DailyPractice {
     }
 
     static String[][] numbers() {
-        String[][] out = new String[20][];
-        for (int i = 0; i < 20; i++)
-            out[i] = new String[]{Data.NUM[i], Data.KN_NUM[i], Data.KN_NUM_TR[i], Data.HI_NUM[i], Data.HI_NUM_TR[i]};
-        return out;
+        return numbers(1, 20, 1);
+    }
+
+    /** Rows for the numbers from..to in steps; the 6th column is the number itself. */
+    static String[][] numbers(int from, int to, int step) {
+        List<String[]> out = new ArrayList<>();
+        for (int n = from; n <= to; n += step) {
+            int i = n - 1;
+            out.add(new String[]{Data.NUM[i], Data.KN_NUM[i], Data.KN_NUM_TR[i], Data.HI_NUM[i], Data.HI_NUM_TR[i], String.valueOf(n)});
+        }
+        return out.toArray(new String[0][]);
+    }
+
+    private static int num(String[] r, int i) {
+        return r.length > 5 ? Integer.parseInt(r[5]) : i + 1;
     }
 
     // ---- menus ----
@@ -95,7 +106,27 @@ final class DailyPractice {
     }
 
     static Runnable numbers(final MainActivity a) {
-        return topic(a, "🔢 Numbers 1 to 20", numbers(), null, 2);
+        final String t = "🔢 Numbers 1 to 100";
+        String[] labels = new String[9];
+        Runnable[] go = new Runnable[9];
+        for (int k = 0; k < 5; k++) {
+            final int from = k * 20 + 1, to = from + 19;
+            labels[k] = "📖  " + from + " to " + to;
+            go[k] = () -> a.show(table(a, "🔢 " + from + " to " + to, numbers(from, to, 1), null, 2), false, COLOR, MainActivity.AUDIO);
+        }
+        labels[5] = "🔟  Count in tens";
+        go[5] = () -> a.show(table(a, "🔟 Count in tens", numbers(10, 100, 10), null, 2), false, COLOR, MainActivity.AUDIO);
+        labels[6] = "🏆  Quiz: 1 to 20";
+        go[6] = quiz(a, "Numbers 1 to 20 quiz", numbers(1, 20, 1));
+        labels[7] = "🏆  Quiz: 21 to 50";
+        go[7] = quiz(a, "Numbers 21 to 50 quiz", numbers(21, 50, 1));
+        labels[8] = "🏆  Quiz: 1 to 100";
+        go[8] = quiz(a, "Numbers 1 to 100 quiz", numbers(1, 100, 1));
+        return HomeScreen.menu(a, t, COLOR, labels, go);
+    }
+
+    private static Runnable quiz(final MainActivity a, final String title, final String[][] rows) {
+        return () -> a.show(new WordPlay.Choice(a, title, COLOR, 10, (rnd, n) -> question(rnd, 2, rows)).make(), false, COLOR, MainActivity.QUIZ);
     }
 
     private static Runnable topic(final MainActivity a, final String title, final String[][] rows, final String[][] extra, final int kind) {
@@ -215,7 +246,8 @@ final class DailyPractice {
             row.setGravity(Gravity.CENTER_VERTICAL);
             row.setBackground(Ui.round(Color.WHITE, Ui.dp(a, 14)));
             row.setPadding(Ui.dp(a, 6), Ui.dp(a, 6), Ui.dp(a, 6), Ui.dp(a, 6));
-            String num = kind == 2 ? (i + 1) + "\n" + Data.digits(i + 1, "kn") + " " + Data.digits(i + 1, "hi") : String.valueOf(i + 1);
+            int nn = num(r, i);
+            String num = kind == 2 ? nn + "\n" + Data.digits(nn, "kn") + " " + Data.digits(nn, "hi") : String.valueOf(i + 1);
             row.addView(Ui.text(a, num, kind == 2 ? 15 : 14, 0xFF00796B, true), new LinearLayout.LayoutParams(Ui.dp(a, 40), Ui.WRAP));
             String[][] cells = {{r[0], ""}, {r[1], r[2]}, {r[3], r[4]}};
             for (int k = 0; k < 3; k++) {
@@ -252,7 +284,7 @@ final class DailyPractice {
         switch (type) {
             case 0: { // English → Kannada / Hindi
                 answer = i;
-                q.prompt = "What is " + (kind == 2 ? (i + 1) + " (" + rows[i][0].toLowerCase() + ")" : rows[i][0]) + " in " + (lang == 1 ? "Kannada" : "Hindi") + "?";
+                q.prompt = "What is " + (kind == 2 ? num(rows[i], i) + " (" + rows[i][0].toLowerCase() + ")" : rows[i][0]) + " in " + (lang == 1 ? "Kannada" : "Hindi") + "?";
                 q.say = q.prompt;
                 options(rnd, n, answer, pick);
                 q.options = new String[pick.size()];
@@ -268,8 +300,8 @@ final class DailyPractice {
                 q.say = "What does this " + (lang == 1 ? "Kannada" : "Hindi") + " word mean?";
                 options(rnd, n, answer, pick);
                 q.options = new String[pick.size()];
-                for (int k = 0; k < pick.size(); k++) q.options[k] = kind == 2 ? String.valueOf(pick.get(k) + 1) : rows[pick.get(k)][0];
-                q.answer = kind == 2 ? String.valueOf(i + 1) : rows[i][0];
+                for (int k = 0; k < pick.size(); k++) q.options[k] = kind == 2 ? String.valueOf(num(rows[pick.get(k)], pick.get(k))) : rows[pick.get(k)][0];
+                q.answer = kind == 2 ? String.valueOf(num(rows[i], i)) : rows[i][0];
                 q.why = rows[i][lang == 1 ? 1 : 3] + " is " + rows[i][0] + ".";
                 return q;
             }

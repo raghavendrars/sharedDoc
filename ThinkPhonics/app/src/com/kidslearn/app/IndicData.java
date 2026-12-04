@@ -70,7 +70,8 @@ final class IndicData {
     // ---- vocabulary themes: word, English letters, meaning, picture ----
 
     static final String[] THEMES = {"👪 Family", "🧍 Body", "🎨 Colours", "🍛 Food", "🐾 Animals", "🥭 Fruits & vegetables",
-            "🏠 Home", "🌳 Nature", "🚌 Transport", "👕 Clothes", "🏃 Action words", "🏫 Places", "📅 Days of the week", "↔️ Opposites"};
+            "🏠 Home", "🌳 Nature", "🚌 Transport", "👕 Clothes", "🏃 Action words", "🏫 Places", "📅 Days of the week", "↔️ Opposites",
+            "😊 Feelings", "🌦️ Weather", "🐦 Birds", "🎉 Festivals", "🍳 Kitchen"};
 
     static final String[][][] KN_VOCAB = {
             {{"ಅಮ್ಮ", "amma", "mother", "👩"}, {"ಅಪ್ಪ", "appa", "father", "👨"}, {"ಅಜ್ಜ", "ajja", "grandfather", "👴"},
@@ -115,7 +116,17 @@ final class IndicData {
                     {"ಶನಿವಾರ", "shanivaara", "Saturday", "🪐"}},
             {{"ದೊಡ್ಡ", "doDDa", "big", "🐘"}, {"ಸಣ್ಣ", "saNNa", "small", "🐭"}, {"ಬಿಸಿ", "bisi", "hot", "🔥"}, {"ತಣ್ಣಗೆ", "taNNage", "cold", "🧊"},
                     {"ಮೇಲೆ", "mele", "up", "⬆️"}, {"ಕೆಳಗೆ", "keLage", "down", "⬇️"}, {"ಒಳಗೆ", "oLage", "inside", "📥"}, {"ಹೊರಗೆ", "horage", "outside", "📤"},
-                    {"ಹಗಲು", "hagalu", "day", "🌞"}, {"ರಾತ್ರಿ", "raatri", "night", "🌃"}}};
+                    {"ಹಗಲು", "hagalu", "day", "🌞"}, {"ರಾತ್ರಿ", "raatri", "night", "🌃"}},
+            {{"ಸಂತೋಷ", "santosha", "happy", "😊"}, {"ದುಃಖ", "duhkha", "sad", "😢"}, {"ಕೋಪ", "kopa", "angry", "😠"}, {"ಭಯ", "bhaya", "afraid", "😨"},
+                    {"ಆಶ್ಚರ್ಯ", "aashcharya", "surprised", "😮"}, {"ಪ್ರೀತಿ", "preeti", "love", "❤️"}, {"ಸುಸ್ತು", "sustu", "tired", "😩"}, {"ನಗು", "nagu", "laugh", "😂"}},
+            {{"ಮಳೆ", "maLe", "rain", "🌧️"}, {"ಬಿಸಿಲು", "bisilu", "sunshine", "☀️"}, {"ಗಾಳಿ", "gaaLi", "wind", "🌬️"}, {"ಮೋಡ", "moDa", "cloud", "☁️"},
+                    {"ಚಳಿ", "chaLi", "cold weather", "🥶"}, {"ಗುಡುಗು", "guDugu", "thunder", "⛈️"}, {"ಮಿಂಚು", "minchu", "lightning", "⚡"}, {"ಕಾಮನಬಿಲ್ಲು", "kaamanabillu", "rainbow", "🌈"}},
+            {{"ಹಕ್ಕಿ", "hakki", "bird", "🐦"}, {"ಕಾಗೆ", "kaage", "crow", "🐦"}, {"ಗಿಳಿ", "giLi", "parrot", "🦜"}, {"ನವಿಲು", "navilu", "peacock", "🦚"},
+                    {"ಪಾರಿವಾಳ", "paarivaaLa", "pigeon", "🕊️"}, {"ಗೂಬೆ", "goobe", "owl", "🦉"}, {"ಬಾತುಕೋಳಿ", "baatukoLi", "duck", "🦆"}, {"ಹದ್ದು", "haddu", "eagle", "🦅"}},
+            {{"ಹಬ್ಬ", "habba", "festival", "🎉"}, {"ದೀಪಾವಳಿ", "deepaavaLi", "Diwali", "🪔"}, {"ಯುಗಾದಿ", "yugaadi", "Ugadi", "🌿"}, {"ಸಂಕ್ರಾಂತಿ", "sankraanti", "Sankranti", "🪁"},
+                    {"ದಸರಾ", "dasaraa", "Dasara", "🏹"}, {"ಹುಟ್ಟುಹಬ್ಬ", "huTTuhabba", "birthday", "🎂"}, {"ಉಡುಗೊರೆ", "uDugore", "gift", "🎁"}, {"ಸಿಹಿ", "sihi", "sweet", "🍬"}},
+            {{"ತಟ್ಟೆ", "taTTe", "plate", "🍽️"}, {"ಚಮಚ", "chamacha", "spoon", "🥄"}, {"ಲೋಟ", "loTa", "glass", "🥛"}, {"ಚಾಕು", "chaaku", "knife", "🔪"},
+                    {"ಒಲೆ", "ole", "stove", "🔥"}, {"ಪಾತ್ರೆ", "paatre", "pot", "🍲"}, {"ಉಪ್ಪು", "uppu", "salt", "🧂"}, {"ಅಕ್ಕಿ", "akki", "rice", "🍚"}}};
 
     static final String[][][] HI_VOCAB = {
             {{"माँ", "maa", "mother", "👩"}, {"पिता", "pita", "father", "👨"}, {"दादा", "daada", "grandfather", "👴"},
@@ -158,7 +169,17 @@ final class IndicData {
                     {"शनिवार", "shanivaar", "Saturday", "🪐"}},
             {{"बड़ा", "bada", "big", "🐘"}, {"छोटा", "chhota", "small", "🐭"}, {"गरम", "garam", "hot", "🔥"}, {"ठंडा", "thanda", "cold", "🧊"},
                     {"ऊपर", "oopar", "up", "⬆️"}, {"नीचे", "neeche", "down", "⬇️"}, {"अंदर", "andar", "inside", "📥"}, {"बाहर", "baahar", "outside", "📤"},
-                    {"दिन", "din", "day", "🌞"}, {"रात", "raat", "night", "🌃"}}};
+                    {"दिन", "din", "day", "🌞"}, {"रात", "raat", "night", "🌃"}},
+            {{"ख़ुशी", "khushi", "happy", "😊"}, {"दुख", "dukh", "sad", "😢"}, {"गुस्सा", "gussa", "angry", "😠"}, {"डर", "dar", "afraid", "😨"},
+                    {"हैरानी", "hairaani", "surprised", "😮"}, {"प्यार", "pyaar", "love", "❤️"}, {"थकान", "thakaan", "tired", "😩"}, {"हँसी", "hansi", "laugh", "😂"}},
+            {{"बारिश", "baarish", "rain", "🌧️"}, {"धूप", "dhoop", "sunshine", "☀️"}, {"हवा", "hava", "wind", "🌬️"}, {"बादल", "baadal", "cloud", "☁️"},
+                    {"सर्दी", "sardi", "cold weather", "🥶"}, {"गरज", "garaj", "thunder", "⛈️"}, {"बिजली", "bijli", "lightning", "⚡"}, {"इंद्रधनुष", "indradhanush", "rainbow", "🌈"}},
+            {{"चिड़िया", "chidiya", "bird", "🐦"}, {"कौआ", "kauaa", "crow", "🐦"}, {"तोता", "tota", "parrot", "🦜"}, {"मोर", "mor", "peacock", "🦚"},
+                    {"कबूतर", "kabootar", "pigeon", "🕊️"}, {"उल्लू", "ullu", "owl", "🦉"}, {"बत्तख", "battakh", "duck", "🦆"}, {"बाज़", "baaz", "eagle", "🦅"}},
+            {{"त्योहार", "tyohaar", "festival", "🎉"}, {"दीवाली", "deewaali", "Diwali", "🪔"}, {"होली", "holi", "Holi", "🎨"}, {"मकर संक्रांति", "makar sankraanti", "Sankranti", "🪁"},
+                    {"दशहरा", "dashahra", "Dussehra", "🏹"}, {"जन्मदिन", "janmdin", "birthday", "🎂"}, {"उपहार", "upahaar", "gift", "🎁"}, {"मिठाई", "mithaai", "sweets", "🍬"}},
+            {{"थाली", "thaali", "plate", "🍽️"}, {"चम्मच", "chammach", "spoon", "🥄"}, {"गिलास", "gilaas", "glass", "🥛"}, {"चाकू", "chaaku", "knife", "🔪"},
+                    {"चूल्हा", "choolha", "stove", "🔥"}, {"बर्तन", "bartan", "pot", "🍲"}, {"नमक", "namak", "salt", "🧂"}, {"चावल", "chaaval", "rice", "🍚"}}};
 
     static String[][][] vocab(String lang) {
         return lang.equals("kn") ? KN_VOCAB : HI_VOCAB;

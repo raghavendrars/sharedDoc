@@ -36,8 +36,8 @@ final class Data {
             {"U", "Umbrella", "☂️"}, {"V", "Violin", "🎻"}, {"W", "Watch", "⌚"}, {"X", "Xylophone", "🎶"}, {"Y", "Yacht", "⛵"},
             {"Z", "Zebra", "🦓"}};
 
-    static final String[] NUM = {"One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten",
-            "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen", "Twenty"};
+    static final String[] NUM = toHundredEn(new String[]{"One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten",
+            "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen", "Twenty"});
 
     // ---- Kannada and Hindi: letter, how it sounds, example word, word in English letters, meaning, picture ----
 
@@ -99,14 +99,14 @@ final class Data {
             {"ह", "ha", "हाथी", "haathi", "elephant", "🐘"}, {"क्ष", "ksha", "क्षत्रिय", "kshatriya", "warrior", "⚔️"},
             {"त्र", "tra", "त्रिशूल", "trishool", "trident", "🔱"}, {"ज्ञ", "gya", "ज्ञानी", "gyaani", "wise person", "🎓"}};
 
-    static final String[] KN_NUM = {"ಒಂದು", "ಎರಡು", "ಮೂರು", "ನಾಲ್ಕು", "ಐದು", "ಆರು", "ಏಳು", "ಎಂಟು", "ಒಂಬತ್ತು", "ಹತ್ತು",
-            "ಹನ್ನೊಂದು", "ಹನ್ನೆರಡು", "ಹದಿಮೂರು", "ಹದಿನಾಲ್ಕು", "ಹದಿನೈದು", "ಹದಿನಾರು", "ಹದಿನೇಳು", "ಹದಿನೆಂಟು", "ಹತ್ತೊಂಬತ್ತು", "ಇಪ್ಪತ್ತು"};
-    static final String[] KN_NUM_TR = {"ondu", "eradu", "mooru", "naalku", "aidu", "aaru", "eelu", "entu", "ombattu", "hattu",
-            "hannondu", "hanneradu", "hadimooru", "hadinaalku", "hadinaidu", "hadinaaru", "hadineelu", "hadinentu", "hattombattu", "ippattu"};
-    static final String[] HI_NUM = {"एक", "दो", "तीन", "चार", "पाँच", "छह", "सात", "आठ", "नौ", "दस",
-            "ग्यारह", "बारह", "तेरह", "चौदह", "पंद्रह", "सोलह", "सत्रह", "अठारह", "उन्नीस", "बीस"};
-    static final String[] HI_NUM_TR = {"ek", "do", "teen", "chaar", "paanch", "chhah", "saat", "aath", "nau", "das",
-            "gyaarah", "baarah", "terah", "chaudah", "pandrah", "solah", "satrah", "athaarah", "unnees", "bees"};
+    static final String[] KN_NUM = toHundredKn(new String[]{"ಒಂದು", "ಎರಡು", "ಮೂರು", "ನಾಲ್ಕು", "ಐದು", "ಆರು", "ಏಳು", "ಎಂಟು", "ಒಂಬತ್ತು", "ಹತ್ತು",
+            "ಹನ್ನೊಂದು", "ಹನ್ನೆರಡು", "ಹದಿಮೂರು", "ಹದಿನಾಲ್ಕು", "ಹದಿನೈದು", "ಹದಿನಾರು", "ಹದಿನೇಳು", "ಹದಿನೆಂಟು", "ಹತ್ತೊಂಬತ್ತು", "ಇಪ್ಪತ್ತು"}, false);
+    static final String[] KN_NUM_TR = toHundredKn(new String[]{"ondu", "eradu", "mooru", "naalku", "aidu", "aaru", "eelu", "entu", "ombattu", "hattu",
+            "hannondu", "hanneradu", "hadimooru", "hadinaalku", "hadinaidu", "hadinaaru", "hadineelu", "hadinentu", "hattombattu", "ippattu"}, true);
+    static final String[] HI_NUM = concat(new String[]{"एक", "दो", "तीन", "चार", "पाँच", "छह", "सात", "आठ", "नौ", "दस",
+            "ग्यारह", "बारह", "तेरह", "चौदह", "पंद्रह", "सोलह", "सत्रह", "अठारह", "उन्नीस", "बीस"}, hindi21to100(false));
+    static final String[] HI_NUM_TR = concat(new String[]{"ek", "do", "teen", "chaar", "paanch", "chhah", "saat", "aath", "nau", "das",
+            "gyaarah", "baarah", "terah", "chaudah", "pandrah", "solah", "satrah", "athaarah", "unnees", "bees"}, hindi21to100(true));
 
     // ---- Phonics ----
 
@@ -173,6 +173,64 @@ final class Data {
         return out;
     }
 
+    // ---- numbers 21 to 100 ----
+
+    /** 1–20 given; adds "Twenty-one" … "Ninety-nine", "One hundred". */
+    private static String[] toHundredEn(String[] first20) {
+        String[] tens = {"Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"};
+        String[] out = new String[100];
+        System.arraycopy(first20, 0, out, 0, 20);
+        for (int n = 21; n < 100; n++)
+            out[n - 1] = tens[n / 10 - 2] + (n % 10 == 0 ? "" : "-" + first20[n % 10 - 1].toLowerCase());
+        out[99] = "One hundred";
+        return out;
+    }
+
+    /** Kannada 21–100 follow a rule: the tens word drops its last "u" and the unit joins it (ಇಪ್ಪತ್ತ + ೊಂದು = ಇಪ್ಪತ್ತೊಂದು). */
+    private static String[] toHundredKn(String[] first20, boolean latin) {
+        String[] tens = latin ? new String[]{"ippattu", "moovattu", "nalavattu", "aivattu", "aravattu", "eppattu", "embattu", "tombattu"}
+                : new String[]{"ಇಪ್ಪತ್ತು", "ಮೂವತ್ತು", "ನಲವತ್ತು", "ಐವತ್ತು", "ಅರವತ್ತು", "ಎಪ್ಪತ್ತು", "ಎಂಬತ್ತು", "ತೊಂಬತ್ತು"};
+        String[] unit = latin ? new String[]{"ondu", "eradu", "amooru", "anaalku", "aidu", "aaru", "eelu", "entu", "ombattu"}
+                : new String[]{"ೊಂದು", "ೆರಡು", "ಮೂರು", "ನಾಲ್ಕು", "ೈದು", "ಾರು", "ೇಳು", "ೆಂಟು", "ೊಂಬತ್ತು"};
+        String[] out = new String[100];
+        System.arraycopy(first20, 0, out, 0, 20);
+        for (int n = 21; n < 100; n++) {
+            String t = tens[n / 10 - 2];
+            out[n - 1] = n % 10 == 0 ? t : t.substring(0, t.length() - 1) + unit[n % 10 - 1];
+        }
+        out[99] = latin ? "nooru" : "ನೂರು";
+        return out;
+    }
+
+    /** Hindi 21–100 have their own words, so they are listed. */
+    private static String[] hindi21to100(boolean latin) {
+        String s = latin
+                ? "ikkees baaees teees chaubees pachchees chhabbees sattaaees atthaaees untees tees "
+                + "iktees battees taintees chauntees paintees chhattees saintees adtees untaalees chaalees "
+                + "iktaalees bayaalees taintaalees chavaalees paintaalees chhiyaalees saintaalees adtaalees unchaas pachaas "
+                + "ikyaavan baavan tirepan chauvan pachpan chhappan sattaavan atthaavan unsath saath "
+                + "iksath baasath tiresath chaunsath painsath chhiyaasath sadsath adsath unhattar sattar "
+                + "ikhattar bahattar tihattar chauhattar pachhattar chhihattar sathattar athhattar unyaasi assi "
+                + "ikyaasi bayaasi tiraasi chauraasi pachaasi chhiyaasi sattaasi atthaasi navaasi nabbe "
+                + "ikyaanave baanave tiraanave chauraanave pachaanave chhiyaanave sattaanave atthaanave ninyaanave sau"
+                : "इक्कीस बाईस तेईस चौबीस पच्चीस छब्बीस सत्ताईस अट्ठाईस उनतीस तीस "
+                + "इकतीस बत्तीस तैंतीस चौंतीस पैंतीस छत्तीस सैंतीस अड़तीस उनतालीस चालीस "
+                + "इकतालीस बयालीस तैंतालीस चवालीस पैंतालीस छियालीस सैंतालीस अड़तालीस उनचास पचास "
+                + "इक्यावन बावन तिरेपन चौवन पचपन छप्पन सत्तावन अट्ठावन उनसठ साठ "
+                + "इकसठ बासठ तिरेसठ चौंसठ पैंसठ छियासठ सड़सठ अड़सठ उनहत्तर सत्तर "
+                + "इकहत्तर बहत्तर तिहत्तर चौहत्तर पचहत्तर छिहत्तर सतहत्तर अठहत्तर उन्यासी अस्सी "
+                + "इक्यासी बयासी तिरासी चौरासी पचासी छियासी सत्तासी अट्ठासी नवासी नब्बे "
+                + "इक्यानवे बानवे तिरानवे चौरानवे पचानवे छियानवे सत्तानवे अट्ठानवे निन्यानवे सौ";
+        return s.split(" ");
+    }
+
+    private static String[] concat(String[] x, String[] y) {
+        String[] out = new String[x.length + y.length];
+        System.arraycopy(x, 0, out, 0, x.length);
+        System.arraycopy(y, 0, out, x.length, y.length);
+        return out;
+    }
+
     /** 12 → "೧೨" (Kannada) or "१२" (Devanagari). */
     static String digits(int n, String lang) {
         char zero = lang.equals("kn") ? '೦' : '०';
@@ -210,7 +268,7 @@ final class Data {
                 break;
             case NUMBERS:
                 for (int i = 0; i < NUM.length; i++)
-                    out.add(new Item(String.valueOf(i + 1), repeat("⭐", i + 1, 5), NUM[i], "", NUM[i], BRIGHT[i % BRIGHT.length]));
+                    out.add(new Item(String.valueOf(i + 1), (i < 20 ? repeat("⭐", i + 1, 5) : repeat("🔟", (i + 1) / 10, 5) + ((i + 1) % 10 > 0 ? "\n" + repeat("⭐", (i + 1) % 10, 5) : "")), NUM[i], "", NUM[i], BRIGHT[i % BRIGHT.length]));
                 break;
             case KN_VOWELS:
                 letters(out, KN_V, "kn");

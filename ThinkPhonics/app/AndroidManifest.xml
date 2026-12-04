@@ -9,6 +9,12 @@
     <!-- Asked only when the child taps Mirror in Speak & Lips. -->
     <uses-permission android:name="android.permission.CAMERA" />
 
+    <!-- Expense Tracker (grown-ups area): optional fingerprint unlock. -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+    <uses-permission android:name="android.permission.USE_FINGERPRINT" />
+    <!-- Blockhaven 3D draws with OpenGL ES 2. -->
+    <uses-feature android:glEsVersion="0x00020000" android:required="false" />
+
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <uses-feature android:name="android.hardware.camera.front" android:required="false" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
@@ -25,6 +31,9 @@
             <data android:scheme="https" />
         </intent>
         <package android:name="com.google.android.youtube" />
+        <package android:name="com.whatsapp" />
+        <package android:name="com.whatsapp.w4b" />
+        <package android:name="com.google.android.apps.docs" />
     </queries>
 
     <application
@@ -46,5 +55,32 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Grown-ups area (opened only after the parent PIN). Expense Tracker keeps its own password too. -->
+        <activity
+            android:name="com.pocketledger.app.MainActivity"
+            android:exported="false"
+            android:label="Expense Tracker"
+            android:theme="@style/LedgerTheme"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name="com.pocketledger.app.LockActivity"
+            android:exported="false"
+            android:label="Expense Tracker"
+            android:theme="@style/LedgerTheme"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize" />
+        <provider
+            android:name="com.pocketledger.app.ShareProvider"
+            android:authorities="com.kidslearn.app.ledger"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+        <activity
+            android:name=".DeskActivity"
+            android:exported="false"
+            android:label="Interview Desk"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize" />
     </application>
 </manifest>
