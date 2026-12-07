@@ -1,0 +1,71 @@
+# First meanings for the word-bank words (the ones with pictures): word TAB a piece of the WordNet meaning to put first.
+# WordNet often lists a rarer meaning first (whale: "a very large person"), or the right one is spelled with a capital
+# (the Sun, the Moon, the Earth) and would be left out as a name. An optional third column rewrites the meaning in plainer words.
+# Read by DictBuild.java; it stops if a piece is not found.
+bank	financial institution
+banana	crescent-shaped yellow fruit
+bath	large open container that you fill with water
+battery	produces electricity
+bear	plantigrade
+branch	division of a stem
+bulb	electric lamp
+cabbage	grown for their edible leaves
+chess	board game
+clean	free from dirt or impurities
+cold	low or inadequate temperature
+cook	someone who cooks food
+cow	female of domestic cattle	a grown-up female of cattle, kept on farms for her milk
+cricket	played with a ball and bat
+cry	shed tears
+cub	young of certain carnivorous mammals
+cucumber	cylindrical green fruit
+dolphin	small toothed whales
+draw	represent by making a drawing
+duck	web-footed
+duckling	young duck
+earth	3rd planet
+farm	workplace consisting of farm buildings
+father	male parent
+fly	two-winged insects
+galaxy	collection of star systems
+hammer	hand tool with a heavy rigid head
+harvest	gathering of a ripened crop
+kind	tender and considerate
+kite	plaything consisting of a light frame
+leopard	large feline
+lock	fastener fitted to a door
+long	primarily spatial sense
+mango	large oval tropical fruit
+medicine	treats or prevents
+moon	natural satellite of the earth
+nail	horny plate covering	the hard covering that protects the tip of each finger and toe
+needle	sharp pointed implement
+octopus	bottom-living cephalopod
+open	cause to open
+orange	round yellow to orange fruit
+peacock	male peafowl
+plate	dish on which food is served
+plough	farm tool having one or more heavy blades
+printer	a machine that prints
+pumpkin	deep-yellow round fruit
+puzzle	game that tests your ingenuity
+running	traveling on foot at a fast pace
+salt	season and preserve food
+screw	fastener with a tapered threaded shank
+seal	marine mammals
+share	use jointly or in common
+sharp	ending in a sharp point
+shell	calcareous covering of a mollusc
+shy	lacking self-confidence
+slide	plaything consisting of a sloping chute
+sun	star that is the source of light
+swimming	the act of swimming
+tailor	making and altering garments
+telescope	magnifier of images
+tiger	large feline of forests
+wash	cleanse (one's body) with soap and water
+whale	larger cetacean mammals
+saw	hand tool having a toothed blade
+bat	nocturnal mouselike mammal
+well	a deep hole or shaft dug
+sour	like the taste of vinegar or lemons

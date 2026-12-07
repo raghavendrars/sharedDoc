@@ -8,14 +8,24 @@ import android.os.Looper;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
 
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 /**
  * Speaks with the phone's own text-to-speech voice (English in one chosen accent, Kannada, Hindi), plays right/wrong
  * tones, tells the talking face when it speaks, and reports which word is being read (for read-along).
+ * <p>
+ * Many phones use their maker's voice engine, which often has no Kannada or Hindi. When the phone's main engine cannot
+ * speak a language, the Speaker looks through the other voice engines on the phone (usually "Speech Services by
+ * Google") and speaks that language with the first one that can, without the parent changing any phone settings.
  */
 final class Speaker implements TextToSpeech.OnInitListener {
+    /** Google's voice engine, which has Kannada and Hindi voices. */
+    static final String GOOGLE_TTS = "com.google.android.tts";
+
     interface Talk {
         void talking(boolean on);
     }
@@ -44,6 +54,15 @@ final class Speaker implements TextToSpeech.OnInitListener {
     private ToneGenerator tone;
     private int seq;
     private final Handler main = new Handler(Looper.getMainLooper());
+
+    /** A second voice engine used for the Indian languages the main engine lacks; altLangs lists what it can speak. */
+    private TextToSpeech alt;
+    private String altEngine, altCurrent = "";
+    private final Set<String> altLangs = new HashSet<>();
+    private boolean probing;
+    /** Engine that spoke last, so stop() silences the right one. */
+    private TextToSpeech last;
+    private int generation;
 
     Speaker(Context c, boolean on, String accent) {
         this.ctx = c.getApplicationContext();
@@ -91,15 +110,17 @@ final class Speaker implements TextToSpeech.OnInitListener {
         if (name == null || name.isEmpty()) voiceNames.remove(lang);
         else voiceNames.put(lang, name);
         current = "";
+        altCurrent = "";
     }
 
     /** Names of the installed voices for a language (empty until the voice engine is ready). */
     java.util.List<String> voices(String lang) {
         java.util.List<String> out = new java.util.ArrayList<>();
         if (tts == null || !ready) return out;
+        TextToSpeech t = !lang.equals("en") && !mainHas(lang) && altLangs.contains(lang) ? alt : tts;
         String want = lang.equals("en") ? "en" : lang;
         try {
-            for (android.speech.tts.Voice v : tts.getVoices()) {
+            for (android.speech.tts.Voice v : t.getVoices()) {
                 if (v.getLocale() == null || !want.equals(v.getLocale().getLanguage())) continue;
                 if (lang.equals("en") && !v.getLocale().getCountry().equals(english(accent).getCountry())) continue;
                 if (v.getFeatures() != null && v.getFeatures().contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED)) continue;
@@ -111,13 +132,13 @@ final class Speaker implements TextToSpeech.OnInitListener {
         return out;
     }
 
-    private void applyVoice(String lang) {
+    private void applyVoice(TextToSpeech t, String lang) {
         String name = voiceNames.get(lang);
         if (name == null) return;
         try {
-            for (android.speech.tts.Voice v : tts.getVoices())
+            for (android.speech.tts.Voice v : t.getVoices())
                 if (v.getName().equals(name)) {
-                    tts.setVoice(v);
+                    t.setVoice(v);
                     return;
                 }
         } catch (RuntimeException ignored) {
@@ -132,39 +153,115 @@ final class Speaker implements TextToSpeech.OnInitListener {
             tts.setSpeechRate(rate);
             tts.setPitch(pitch);
             ready = use("en");
-            tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
-                @Override
-                public void onStart(String id) {
-                    post(!id.startsWith("gap"));
-                }
-
-                @Override
-                public void onDone(final String id) {
-                    post(false);
-                    main.post(() -> {
-                        if (track != null) track.done(id);
-                    });
-                }
-
-                @Override
-                public void onError(String id) {
-                    post(false);
-                }
-
-                @Override
-                public void onStop(String id, boolean interrupted) {
-                    post(false);
-                }
-
-                @Override
-                public void onRangeStart(final String id, final int start, final int end, int frame) {
-                    main.post(() -> {
-                        if (track != null) track.range(id, start, end);
-                    });
-                }
-            });
+            listen(tts);
+            if (!mainHas("kn") || !mainHas("hi")) findOtherEngine();
         } catch (RuntimeException e) {
             ready = false;
+        }
+    }
+
+    private void listen(TextToSpeech t) {
+        t.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+            @Override
+            public void onStart(String id) {
+                post(!id.startsWith("gap"));
+            }
+
+            @Override
+            public void onDone(final String id) {
+                post(false);
+                main.post(() -> {
+                    if (track != null) track.done(id);
+                });
+            }
+
+            @Override
+            public void onError(String id) {
+                post(false);
+            }
+
+            @Override
+            public void onStop(String id, boolean interrupted) {
+                post(false);
+            }
+
+            @Override
+            public void onRangeStart(final String id, final int start, final int end, int frame) {
+                main.post(() -> {
+                    if (track != null) track.range(id, start, end);
+                });
+            }
+        });
+    }
+
+    private static Locale indian(String lang) {
+        return new Locale(lang, "IN");
+    }
+
+    private boolean mainHas(String lang) {
+        try {
+            return tts != null && ready && ok(tts.isLanguageAvailable(indian(lang)));
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
+    /** Tries the phone's other voice engines (Google's first) for Kannada and Hindi. */
+    private void findOtherEngine() {
+        if (probing || tts == null) return;
+        List<String> engines = new ArrayList<>();
+        String def = engine();
+        try {
+            for (TextToSpeech.EngineInfo e : tts.getEngines())
+                if (!e.name.equals(def)) {
+                    if (e.name.equals(GOOGLE_TTS)) engines.add(0, e.name);
+                    else engines.add(e.name);
+                }
+        } catch (RuntimeException ignored) {
+        }
+        if (engines.isEmpty()) return;
+        probing = true;
+        probe(engines, 0, generation);
+    }
+
+    private void probe(final List<String> engines, final int i, final int gen) {
+        if (i >= engines.size() || gen != generation) {
+            probing = false;
+            return;
+        }
+        final String pkg = engines.get(i);
+        final TextToSpeech[] box = new TextToSpeech[1];
+        try {
+            box[0] = new TextToSpeech(ctx, status -> main.post(() -> {
+                TextToSpeech t = box[0];
+                if (t == null) return;
+                Set<String> can = new HashSet<>();
+                if (status == TextToSpeech.SUCCESS && gen == generation) {
+                    for (String l : new String[]{"kn", "hi"}) {
+                        try {
+                            if (!mainHas(l) && ok(t.isLanguageAvailable(indian(l)))) can.add(l);
+                        } catch (RuntimeException ignored) {
+                        }
+                    }
+                }
+                if (can.isEmpty()) {
+                    try {
+                        t.shutdown();
+                    } catch (RuntimeException ignored) {
+                    }
+                    probe(engines, i + 1, gen);
+                    return;
+                }
+                alt = t;
+                altEngine = pkg;
+                altCurrent = "";
+                altLangs.clear();
+                altLangs.addAll(can);
+                listen(t);
+                probing = false;
+            }), pkg);
+        } catch (RuntimeException e) {
+            probe(engines, i + 1, gen);
         }
     }
 
@@ -182,14 +279,45 @@ final class Speaker implements TextToSpeech.OnInitListener {
     private boolean use(String lang) {
         boolean good;
         if (lang.equals("en")) good = ok(tts.setLanguage(english(accent))) || ok(tts.setLanguage(Locale.ENGLISH));
-        else good = ok(tts.setLanguage(new Locale(lang, "IN")));
+        else good = ok(tts.setLanguage(indian(lang)));
         if (good) {
             current = lang;
-            applyVoice(lang);
+            applyVoice(tts, lang);
             tts.setSpeechRate(rate);
             tts.setPitch(pitch);
         }
         return good;
+    }
+
+    /** The engine to speak this language with, already switched to it; null if none can. */
+    private TextToSpeech engineFor(String lang) {
+        if (lang.equals(current) || use(lang)) return tts;
+        if (alt != null && altLangs.contains(lang)) {
+            try {
+                if (!lang.equals(altCurrent)) {
+                    if (!ok(alt.setLanguage(indian(lang)))) return null;
+                    altCurrent = lang;
+                    applyVoice(alt, lang);
+                }
+                alt.setSpeechRate(rate);
+                alt.setPitch(pitch);
+                return alt;
+            } catch (RuntimeException e) {
+                return null;
+            }
+        }
+        return null;
+    }
+
+    /** Stops whichever engine is not about to speak, so two voices never talk at once. */
+    private void hush(TextToSpeech next) {
+        if (last != null && last != next) {
+            try {
+                last.stop();
+            } catch (RuntimeException ignored) {
+            }
+        }
+        last = next;
     }
 
     void say(String s) {
@@ -222,12 +350,8 @@ final class Speaker implements TextToSpeech.OnInitListener {
         if (tts == null) return !initDone;
         if (!ready) return !initDone;
         if (lang.equals("en")) return true;
-        try {
-            int r = tts.isLanguageAvailable(new Locale(lang, "IN"));
-            return ok(r);
-        } catch (RuntimeException e) {
-            return false;
-        }
+        if (altLangs.contains(lang)) return true;
+        return mainHas(lang) || probing;
     }
 
     /** True once the voice engine has finished starting (or failed to start). */
@@ -244,14 +368,40 @@ final class Speaker implements TextToSpeech.OnInitListener {
         }
     }
 
-    /** Starts the voice engine again, e.g. after the parent installed a new voice. */
+    /** The extra engine used for Kannada/Hindi (null when the main engine has them or none was found). */
+    String helperEngine() {
+        return alt == null ? null : altEngine;
+    }
+
+    /** True when Google's voice engine is installed on the phone. */
+    boolean hasGoogleEngine() {
+        try {
+            if (tts != null) for (TextToSpeech.EngineInfo e : tts.getEngines()) if (e.name.equals(GOOGLE_TTS)) return true;
+        } catch (RuntimeException ignored) {
+        }
+        try {
+            ctx.getPackageManager().getPackageInfo(GOOGLE_TTS, 0);
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    /** Starts the voice engines again, e.g. after the parent installed a new voice. */
     void restart() {
-        if (tts != null) {
+        generation++;
+        probing = false;
+        for (TextToSpeech t : new TextToSpeech[]{tts, alt}) {
+            if (t == null) continue;
             try {
-                tts.shutdown();
+                t.shutdown();
             } catch (RuntimeException ignored) {
             }
         }
+        alt = null;
+        altLangs.clear();
+        altCurrent = "";
+        last = null;
         ready = false;
         initDone = false;
         current = "";
@@ -270,12 +420,14 @@ final class Speaker implements TextToSpeech.OnInitListener {
             return lang.equals("en");
         }
         try {
-            if (!lang.equals(current) && !use(lang)) {
+            TextToSpeech t = engineFor(lang);
+            if (t == null) {
                 use("en");
                 tellMissing(lang);
                 return false;
             }
-            tts.speak(s, TextToSpeech.QUEUE_FLUSH, null, id);
+            hush(t);
+            t.speak(s, TextToSpeech.QUEUE_FLUSH, null, id);
         } catch (RuntimeException ignored) {
         }
         return true;
@@ -289,14 +441,16 @@ final class Speaker implements TextToSpeech.OnInitListener {
             return lang.equals("en");
         }
         try {
-            if (!lang.equals(current) && !use(lang)) {
+            TextToSpeech t = engineFor(lang);
+            if (t == null) {
                 use("en");
                 tellMissing(lang);
                 return false;
             }
+            hush(t);
             for (int i = 0; i < lines.size(); i++) {
-                tts.speak(lines.get(i), i == 0 ? TextToSpeech.QUEUE_FLUSH : TextToSpeech.QUEUE_ADD, null, "u" + (seq++));
-                if (gapMs > 0 && i < lines.size() - 1) tts.playSilentUtterance(gapMs, TextToSpeech.QUEUE_ADD, "gap" + (seq++));
+                t.speak(lines.get(i), i == 0 ? TextToSpeech.QUEUE_FLUSH : TextToSpeech.QUEUE_ADD, null, "u" + (seq++));
+                if (gapMs > 0 && i < lines.size() - 1) t.playSilentUtterance(gapMs, TextToSpeech.QUEUE_ADD, "gap" + (seq++));
             }
         } catch (RuntimeException ignored) {
         }
@@ -320,9 +474,10 @@ final class Speaker implements TextToSpeech.OnInitListener {
     }
 
     void stop() {
-        if (tts != null && ready) {
+        for (TextToSpeech t : new TextToSpeech[]{tts, alt}) {
+            if (t == null || (t == tts && !ready)) continue;
             try {
-                tts.stop();
+                t.stop();
             } catch (RuntimeException ignored) {
             }
         }
@@ -330,9 +485,11 @@ final class Speaker implements TextToSpeech.OnInitListener {
     }
 
     void shutdown() {
-        if (tts != null) {
+        generation++;
+        for (TextToSpeech t : new TextToSpeech[]{tts, alt}) {
+            if (t == null) continue;
             try {
-                tts.shutdown();
+                t.shutdown();
             } catch (RuntimeException ignored) {
             }
         }

@@ -1,0 +1,92 @@
+xanthate	n|a salt or ester of xanthic acid|||
+xanthelasma	n|xanthoma of the eyelids; occurs chiefly in the elderly|||
+xanthemia	n|excess carotene in the blood stream; can cause the skin to turn a pale yellow or red color||carotenemia|
+xanthine	n|crystalline oxidation product of the metabolism of nucleoproteins; precursor of uric acid; found in many organs and in urine|||
+xanthoma	n|a skin problem marked by the development (on the eyelids and neck and back) of irregular yellow nodules; sometimes attributable to disturbances of cholesterol metabolism|||
+xanthomatosis	n|widespread xanthomas (especially on elbows and knees); often associated with a disorder of lipid metabolism|||
+xanthomonad	n|bacteria producing yellow non-water-soluble pigments; some pathogenic for plants|||
+xanthophyl	n|yellow carotenoid pigments in plants and animal fats and egg yolks||xanthophyll,lutein|
+xanthophyll	n|yellow carotenoid pigments in plants and animal fats and egg yolks||xanthophyl,lutein|
+xanthopsia	n|visual defect in which objects appear to have a yellowish hue; sometimes occurs in cases of jaundice|||
+xanthosis	n|an abnormal yellow discoloration of the skin|||
+xanthous	a|of the color intermediate between green and orange in the color spectrum; of something resembling the color of an egg yolk||yellow,yellowish|
+xc	a|being ten more than eighty||ninety|
+xci	a|being one more than ninety|||
+xcii	a|being two more than ninety|||
+xciii	a|being three more than ninety|||
+xciv	a|being four more than ninety|||
+xcl	a|being ten more than one hundred eighty|||
+xcv	a|being five more than ninety|||
+xcvi	a|being six more than ninety|||
+xcvii	a|being seven more than ninety|||
+xcviii	a|being eight more than ninety|||
+xenogeneic	a|denoting or relating to cells or tissues from individuals belonging to different species|||allogeneic
+xenogenesis	n|the alternation of two or more different forms in the life cycle of a plant or animal||heterogenesis|
+xenograft	n|tissue from an animal of one species used as a temporary graft (as in cases of severe burns) on an individual of another species||heterograft|
+xenolith	n|(geology) a piece of rock of different origin from the igneous rock in which it is embedded|||
+xenon	n|a colorless odorless inert gaseous element occurring in the earth's atmosphere in trace amounts|||
+xenophobia	n|a fear of foreigners or strangers|||
+xenophobic	a|suffering from xenophobia; having abnormal fear or hatred of the strange or foreign|||
+xenotime	n|a brown-to-yellow mineral that is a phosphate of yttrium in crystalline form|||
+xenotransplant	n|a surgical procedure in which tissue or whole organs are transfered from one species to another species||xenotransplantation|
+xenotransplantation	n|a surgical procedure in which tissue or whole organs are transfered from one species to another species||xenotransplant|
+xeranthemum	n|any plant of the genus Xeranthemum native to southern Europe having chaffy or silvery flower heads with purplish tubular flowers|||
+xeric	a|being deficient in moisture|deserts provide xeric environments||hydric,mesic
+xeroderma	n|a mild form of ichthyosis characterized by abnormal dryness and roughness of the skin||xerodermia|
+xerodermia	n|a mild form of ichthyosis characterized by abnormal dryness and roughness of the skin||xeroderma|
+xerographic	a|of or relating to xerography|||
+xerography	n|forming an image by the action of light on a specially coated charged plate; the latent image is developed with powders that adhere only to electrically charged areas|edge enhancement is intrinsic in xerography||
+xeroma	n|abnormal dryness of the conjunctiva and cornea of the eyes; may be due to a systemic deficiency of vitamin A||xerophthalmia,xerophthalmus|
+xerophile	n|plant adapted for life with a limited supply of water; compare hydrophyte and mesophyte||xerophyte|
+xerophthalmia	n|abnormal dryness of the conjunctiva and cornea of the eyes; may be due to a systemic deficiency of vitamin A||xerophthalmus,xeroma|
+xerophthalmus	n|abnormal dryness of the conjunctiva and cornea of the eyes; may be due to a systemic deficiency of vitamin A||xerophthalmia,xeroma|
+xerophyte	n|plant adapted for life with a limited supply of water; compare hydrophyte and mesophyte||xerophile|
+xerophytic	a|adapted to a xeric (or dry) environment|cacti are xerophytic plants||
+xeroradiography	n|radiography using X-rays and xerographic (rather than roentgenographic) techniques|||
+xerostomia	n|abnormal dryness of the mouth resulting from decreased secretion of saliva|||
+xerotes	n|the condition of not containing or being covered by a liquid (especially water)||dryness,waterlessness|
+xerox	n|a copy made by a xerographic printer|||	v|reproduce by xerography||photocopy|
+xi	n|the 14th letter of the Greek alphabet|||	a|being one more than ten||eleven|
+xii	a|denoting a quantity consisting of 12 items or units||twelve,dozen|
+xiii	a|being one more than twelve||thirteen|
+xiv	a|being one more than thirteen||fourteen|
+xix	a|being one more than eighteen||nineteen|
+xl	a|being ten more than thirty||forty,twoscore|
+xli	a|being one more than forty|||
+xlii	a|being two more than forty|||
+xliii	a|being three more than forty|||
+xliv	a|being four more than forty|||
+xlv	a|being five more than forty|||
+xlvi	a|being six more than forty|||
+xlvii	a|being seven more than forty|||
+xlviii	a|being eight more than forty|||
+xv	a|being one more than fourteen||fifteen|
+xvi	a|being one more than fifteen||sixteen|
+xvii	a|being one more than sixteen||seventeen|
+xviii	a|being one more than seventeen||eighteen|
+xx	a|denoting a quantity consisting of 20 items or units||twenty|
+xxi	a|being one more than twenty|||
+xxii	a|being two more than twenty|||
+xxiii	a|being three more than twenty|||
+xxiv	a|being four more than twenty|||
+xxix	a|being nine more than twenty|||
+xxv	a|being five more than twenty|||
+xxvi	a|being six more than twenty|||
+xxvii	a|being seven more than twenty|||
+xxviii	a|being eight more than twenty|||
+xxx	a|being ten more than twenty||thirty|
+xxxi	a|being one more than thirty|||
+xxxii	a|being two more than thirty|||
+xxxiii	a|being three more than thirty|||
+xxxiv	a|being four more than thirty|||
+xxxv	a|being five more than thirty|||
+xxxvi	a|being six more than thirty|||
+xxxvii	a|being seven more than thirty|||
+xxxviii	a|being eight more than thirty|||
+xylem	n|the woody part of plants: the supporting and water-conducting tissue, consisting primarily of tracheids and vessels|||
+xylene	n|a colorless flammable volatile liquid hydrocarbon used as a solvent||xylol|
+xylol	n|a colorless flammable volatile liquid hydrocarbon used as a solvent||xylene|
+xylophone	n|a percussion instrument with wooden bars tuned to produce a chromatic scale and with resonators; played with small mallets||marimba|
+xylophonist	n|someone who plays a xylophone|||
+xylose	n|a sugar extracted from wood or straw; used in foods for diabetics|||
+xylosma	n|shrub or small tree grown as an ornamental in mild climates for its neat evergreen foliage and fragrant late flowers; native of China|||

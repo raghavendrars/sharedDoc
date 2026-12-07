@@ -70,7 +70,8 @@ final class TalkTranslate {
     private long seq;
     private int clientErrors;
     private Runnable pendingPartial;
-    private TextView fromBtn, toBtn, saidLabel, said, meantLabel, meant, via, openApp, mic, micLabel;
+    private TextView fromBtn, toBtn, saidLabel, said, meantLabel, meant, via, openApp, offline, mic, micLabel;
+    private boolean downloading;
     private LinearLayout history;
 
     private TalkTranslate(MainActivity a) {
@@ -139,11 +140,16 @@ final class TalkTranslate {
         openApp.setPadding(0, Ui.dp(a, 8), 0, 0);
         openApp.setVisibility(android.view.View.GONE);
         Ui.click(openApp, () -> openInGoogleTranslate(said.getText().toString()));
+        offline = small("", COLOR);
+        offline.setPadding(0, Ui.dp(a, 8), 0, 0);
+        offline.setVisibility(android.view.View.GONE);
+        Ui.click(offline, this::offerDownload);
         c2.addView(meantLabel);
         c2.addView(meant);
         c2.addView(acts);
         c2.addView(via);
         c2.addView(openApp);
+        c2.addView(offline);
         body.addView(c2, gap());
 
         // microphone
@@ -203,8 +209,8 @@ final class TalkTranslate {
         history.setOrientation(LinearLayout.VERTICAL);
         body.addView(history);
 
-        TextView note = small("Needs internet. Speech is turned into text by Google's speech service on this phone (it uses the phone's Google account). "
-                + (Translator.key(a).isEmpty() ? "Translation uses the free Google Translate service." : "Translation uses your Google Cloud key.")
+        TextView note = small("Speech needs internet: it is turned into text by Google's speech service on this phone (it uses the phone's Google account). "
+                + (Translator.key(a).isEmpty() ? "Translation uses Google: your downloaded offline languages first, then the free Google Translate service." : "Translation uses your Google Cloud key.")
                 + " Tap a line above to hear it; press and hold to copy it.", 0xCCFFFFFF);
         note.setPadding(0, Ui.dp(a, 16), 0, 0);
         body.addView(note);
@@ -253,6 +259,7 @@ final class TalkTranslate {
         toBtn.setText("To\n" + label(to));
         saidLabel.setText("🎤 You say · " + LANGS[from][0]);
         meantLabel.setText("🌐 Translation · " + LANGS[to][0]);
+        refreshOffline();
     }
 
     private void updateMic() {
@@ -464,6 +471,100 @@ final class TalkTranslate {
         via.setText(msg);
     }
 
+    // ---- offline languages (ML Kit on the phone) ----
+
+    /** Our language indexes (from, to) whose offline models are not on the phone; empty when both are there. */
+    private java.util.List<Integer> missing(java.util.Set<String> have) {
+        java.util.List<Integer> out = new java.util.ArrayList<>();
+        for (int i : new int[]{from, to}) {
+            String c = OnDevice.code(LANGS[i][3]);
+            if (c != null && !have.contains(c) && !out.contains(i)) out.add(i);
+        }
+        return out;
+    }
+
+    /** Shows whether this pair works offline, or offers to download it. */
+    private void refreshOffline() {
+        if (offline == null) return;
+        final int f = from, t = to;
+        if (f == t || !OnDevice.supported(LANGS[f][3]) || !OnDevice.supported(LANGS[t][3])) {
+            offline.setVisibility(android.view.View.GONE);
+            return;
+        }
+        if (downloading) return;
+        OnDevice.downloaded(have -> {
+            if (!alive || f != from || t != to || downloading) return;
+            if (have == null) {
+                offline.setVisibility(android.view.View.GONE);
+                return;
+            }
+            java.util.List<Integer> need = missing(have);
+            offline.setVisibility(android.view.View.VISIBLE);
+            if (need.isEmpty()) {
+                offline.setTextColor(0xFF43A047);
+                offline.setText("✓ " + LANGS[f][0] + " ↔ " + LANGS[t][0] + " also works offline on this phone");
+            } else {
+                offline.setTextColor(COLOR);
+                offline.setText("⬇ Get " + names(need) + " for offline translation (about " + (need.size() == 1 ? "30 MB)" : "30 MB each)"));
+            }
+        });
+    }
+
+    private static String names(java.util.List<Integer> langs) {
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < langs.size(); i++) b.append(i == 0 ? "" : " and ").append(LANGS[langs.get(i)][0]);
+        return b.toString();
+    }
+
+    /** A parent confirms (with the PIN) before the app downloads language models. */
+    private void offerDownload() {
+        if (downloading) return;
+        OnDevice.downloaded(have -> {
+            if (!alive || have == null) return;
+            final java.util.List<Integer> need = missing(have);
+            if (need.isEmpty()) return;
+            ParentScreen.askPin(a, "Download " + names(need), () -> new AlertDialog.Builder(a)
+                    .setTitle("Translate without internet?")
+                    .setMessage("ThinkPhonics will download Google's offline translation for " + names(need) + " (about " + (need.size() == 1 ? "30 MB" : "30 MB each") + "). "
+                            + "After that, " + LANGS[from][0] + " ↔ " + LANGS[to][0] + " is translated on this phone, even with no internet.\n\n"
+                            + "You can remove downloaded languages in the Parents area.")
+                    .setPositiveButton("Download now", (d, w) -> download(need, 0, false))
+                    .setNeutralButton("On Wi-Fi only", (d, w) -> download(need, 0, true))
+                    .setNegativeButton("Cancel", null)
+                    .show());
+        });
+    }
+
+    private void download(final java.util.List<Integer> langs, final int i, final boolean wifiOnly) {
+        if (!alive) {
+            downloading = false;
+            return;
+        }
+        if (i >= langs.size()) {
+            downloading = false;
+            refreshOffline();
+            via.setText("Downloaded. These languages now translate on the phone.");
+            retranslate();
+            return;
+        }
+        downloading = true;
+        offline.setVisibility(android.view.View.VISIBLE);
+        offline.setTextColor(0xFF8D6E63);
+        offline.setText("⏳ " + (wifiOnly ? "Waiting for Wi-Fi to download " : "Downloading ") + LANGS[langs.get(i)][0]
+                + "… (" + (i + 1) + " of " + langs.size() + ", keep this screen open)");
+        OnDevice.download(LANGS[langs.get(i)][3], wifiOnly, err -> {
+            if (err != null) {
+                downloading = false;
+                if (alive) {
+                    via.setText("Could not download " + LANGS[langs.get(i)][0] + ": " + err);
+                    refreshOffline();
+                }
+                return;
+            }
+            download(langs, i + 1, wifiOnly);
+        });
+    }
+
     // ---- translating ----
 
     private void finalLine(String text) {
@@ -554,7 +655,7 @@ final class TalkTranslate {
                 pendingSay = null;
                 if (!ttsReady) Toast.makeText(a, "Text-to-speech is not available on this phone", Toast.LENGTH_LONG).show();
                 else if (p != null) say(p[0], Integer.parseInt(p[1]));
-            });
+            }, a.speaker.hasGoogleEngine() ? Speaker.GOOGLE_TTS : null); // Google's engine speaks the most languages
             return;
         }
         if (!ttsReady) {
@@ -563,7 +664,8 @@ final class TalkTranslate {
         }
         int r = tts.setLanguage(Locale.forLanguageTag(LANGS[lang][2]));
         if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED) {
-            Toast.makeText(a, "This phone has no " + LANGS[lang][0] + " voice. Add one in Settings › Text-to-speech.", Toast.LENGTH_LONG).show();
+            Toast.makeText(a, "This phone has no " + LANGS[lang][0] + " voice yet. Opening the voice download screen…", Toast.LENGTH_LONG).show();
+            a.installVoice();
             return;
         }
         tts.setSpeechRate(0.9f);

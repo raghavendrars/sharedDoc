@@ -1,0 +1,2 @@
+# Outside libraries (group:artifact:version). After changing, run: java tools/Deps.java resolve
+com.google.mlkit:translate:17.0.3

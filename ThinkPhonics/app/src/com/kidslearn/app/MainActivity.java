@@ -221,26 +221,33 @@ public class MainActivity extends Activity {
         if (isFinishing() || timeUp) return;
         if (!force && (!askedVoice.add(lang) || prefs.getBoolean("noVoiceAsk_" + lang, false))) return;
         final String name = langName(lang);
-        new android.app.AlertDialog.Builder(this)
-                .setTitle("🔈 " + name + " voice is not installed")
-                .setMessage("To hear " + name + " letters and words, this phone needs the free " + name + " text-to-speech voice.\n\n"
-                        + "1. Tap “Install voice”.\n2. Choose " + name + " (India) and tap download.\n3. Come back to ThinkPhonics.\n\n"
-                        + "If " + name + " is not in the list, tap “Google voices” to get “Speech Services by Google”, then choose it in "
-                        + "Settings › Text-to-speech.")
-                .setPositiveButton("Install voice", (d, w) -> installVoice())
-                .setNeutralButton("Google voices", (d, w) -> {
-                    voiceInstallPending = true;
-                    openStore("com.google.android.tts");
-                })
-                .setNegativeButton(force ? "Close" : "Not now", null)
-                .show();
+        boolean google = speaker.hasGoogleEngine();
+        android.app.AlertDialog.Builder b = new android.app.AlertDialog.Builder(this)
+                .setTitle("🔈 " + name + " voice is not installed");
+        if (google) {
+            b.setMessage("To hear " + name + " letters and words, this phone needs the free " + name + " voice from Google.\n\n"
+                            + "1. Tap “Install voice”.\n2. Choose " + name + " (India) and tap download.\n3. Come back to ThinkPhonics.\n\n"
+                            + "ThinkPhonics uses Google's voice for " + name + " by itself, even if the phone normally uses another voice.")
+                    .setPositiveButton("Install voice", (d, w) -> installVoice());
+        } else {
+            b.setMessage("To hear " + name + " letters and words, this phone needs “Speech Services by Google”, the free app that has "
+                            + "Kannada and Hindi voices.\n\n1. Tap “Get Google voices” and install it.\n2. Come back to ThinkPhonics and open "
+                            + name + " again.\n3. Tap “Install voice” and download " + name + " (India).\n\n"
+                            + "There is no need to change the phone's voice settings: ThinkPhonics uses Google's voice for " + name + " by itself.")
+                    .setPositiveButton("Get Google voices", (d, w) -> {
+                        voiceInstallPending = true;
+                        openStore(Speaker.GOOGLE_TTS);
+                    })
+                    .setNeutralButton("Phone settings", (d, w) -> installVoice());
+        }
+        b.setNegativeButton(force ? "Close" : "Not now", null).show();
     }
 
-    /** Opens the voice engine's own "install voice data" screen, falling back to the phone's text-to-speech settings. */
+    /** Opens the "install voice data" screen of Google's voice engine (or the phone's own), else the phone's voice settings. */
     void installVoice() {
         voiceInstallPending = true;
         Intent i = new Intent(android.speech.tts.TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA);
-        String engine = speaker.engine();
+        String engine = speaker.hasGoogleEngine() ? Speaker.GOOGLE_TTS : speaker.engine();
         if (engine != null) i.setPackage(engine);
         try {
             startActivity(i);

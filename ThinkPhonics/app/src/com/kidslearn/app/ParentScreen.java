@@ -329,13 +329,51 @@ final class ParentScreen {
         return b;
     }
 
+    /** Lists the languages downloaded for offline translation, each with a Remove button. */
+    private static void offlineModels(final MainActivity a, final LinearLayout box) {
+        box.removeAllViews();
+        OnDevice.downloaded(have -> {
+            box.removeAllViews();
+            if (have == null) {
+                line(a, box, "Offline translation is not available on this phone.", 0xFF78909C);
+                return;
+            }
+            java.util.List<Integer> langs = new java.util.ArrayList<>();
+            for (int i = 0; i < TalkTranslate.LANGS.length; i++) {
+                String code = OnDevice.code(TalkTranslate.LANGS[i][3]);
+                if (code != null && have.contains(code)) langs.add(i);
+            }
+            if (langs.isEmpty()) {
+                line(a, box, "Offline languages: none yet. In Speak & translate, tap \"⬇ Get … for offline translation\" (about 30 MB each, needs the PIN).", 0xFF78909C);
+                return;
+            }
+            line(a, box, "Offline languages on this phone (about 30 MB each):", Ui.INK);
+            for (final int i : langs) {
+                LinearLayout row = new LinearLayout(a);
+                row.setGravity(android.view.Gravity.CENTER_VERTICAL);
+                TextView name = Ui.text(a, "✓ " + TalkTranslate.LANGS[i][0] + " · " + TalkTranslate.LANGS[i][1], 15, Ui.INK, false);
+                name.setGravity(android.view.Gravity.START);
+                row.addView(name, Ui.lp(0, Ui.WRAP, 1));
+                row.addView(smallButton(a, "Remove", () -> OnDevice.delete(TalkTranslate.LANGS[i][3], err -> {
+                    if (err != null) Toast.makeText(a, "Could not remove: " + err, Toast.LENGTH_LONG).show();
+                    offlineModels(a, box);
+                })), Ui.lp(a, Ui.WRAP, Ui.WRAP, 0, 4));
+                box.addView(row);
+            }
+        });
+    }
+
     /** Speak & translate: optional Google Cloud Translation key (kept in its own settings file, never in backups). */
     private static void translateCard(final MainActivity a, LinearLayout list) {
         LinearLayout c = card(a, list, "🌐 Speak & translate");
         final String key = Translator.key(a);
-        line(a, c, key.isEmpty() ? "Translating with: the free Google Translate service. No key is needed, but Google often refuses apps on it; then the screen offers \"Open in Google Translate\". A key below makes translation reliable."
-                : "Translating with: your Google Cloud key (…" + key.substring(Math.max(0, key.length() - 4)) + "). If it fails, the free service is used.", Ui.INK);
+        line(a, c, key.isEmpty() ? "Translating with, in turn: languages downloaded for offline use (Google ML Kit, on this phone), then the free Google Translate service. Google often refuses apps on the free service; then the screen offers to download the two languages or to \"Open in Google Translate\". A Cloud key below is the most reliable."
+                : "Translating with: your Google Cloud key (…" + key.substring(Math.max(0, key.length() - 4)) + "). If it fails: languages downloaded for offline use, then the free service.", Ui.INK);
         line(a, c, "Speech-to-text always uses Google's speech service on this phone, through the phone's Google account. No key is needed for that.", 0xFF78909C);
+        final LinearLayout models = new LinearLayout(a);
+        models.setOrientation(LinearLayout.VERTICAL);
+        c.addView(models);
+        offlineModels(a, models);
         final EditText field = new EditText(a);
         field.setHint(key.isEmpty() ? "Google Cloud API key (optional)" : "Paste a new key to replace it");
         field.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);

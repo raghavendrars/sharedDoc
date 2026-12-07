@@ -4,3 +4,4 @@ keystore/
 *.apk
 *.idsig
 *.jks
+libs/

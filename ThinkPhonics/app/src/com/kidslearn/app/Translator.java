@@ -26,9 +26,10 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * Text translation with Google. With a Google Cloud API key (saved by a parent) it uses the official Cloud
- * Translation API; without a key, or if the key is refused, it uses the free endpoint of the Google Translate website,
- * which is unofficial and may be slowed down or stopped by Google at any time.
+ * Text translation with Google, trying in turn: the official Cloud Translation API (when a parent saved a Google Cloud
+ * API key); ML Kit on the phone itself (when both languages are downloaded, see OnDevice; works offline); and the free
+ * endpoint of the Google Translate website, which is unofficial and may be stopped by Google at any time. When all fail,
+ * the Speak & translate screen offers to download the languages or to hand the text to the Google Translate app.
  * The key is kept in its own settings file, so it is never written into backup files.
  */
 final class Translator {
@@ -41,7 +42,8 @@ final class Translator {
         boolean still();
     }
 
-    static final String VIA_CLOUD = "Google Cloud Translation", VIA_FREE = "Google Translate (free service)";
+    static final String VIA_CLOUD = "Google Cloud Translation", VIA_FREE = "Google Translate (free service)",
+            VIA_PHONE = "ML Kit on this phone (offline)";
 
     private static final ExecutorService POOL = Executors.newSingleThreadExecutor();
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
@@ -78,7 +80,16 @@ final class Translator {
                         out = cloud(text, from, to, key, pkg, sha);
                         via = VIA_CLOUD;
                     } catch (Exception e) {
-                        note = "Cloud key did not work (" + why(e) + "), so the free service was used.";
+                        note = "Cloud key did not work (" + why(e) + ").";
+                    }
+                }
+                // on the phone itself, when both languages are downloaded (works without internet)
+                if (out == null && OnDevice.ready(from, to)) {
+                    try {
+                        out = OnDevice.translate(text, from, to);
+                        via = VIA_PHONE;
+                    } catch (Exception | LinkageError e) {
+                        note = (note == null ? "" : note + " ") + "Offline translation failed (" + why(e instanceof Exception ? (Exception) e : new Exception(e)) + ").";
                     }
                 }
                 if (out == null) {
